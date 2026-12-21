@@ -2,6 +2,24 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.1] - 2026-12-22
+
+### Fixed
+
+- **插件执行失败导致整个反编译中断**（上游 [#90](https://github.com/biggerstar/wedecode/issues/90)）：插件 page json 注入与插件 JS 反编译改为逐个 try/catch，单个插件缺少私有 API/模块时跳过该插件继续主流程。上游公开样本包由崩溃变为完整编译通过。
+- **空/损坏的 `.wxapkg` 导致整个目录中断**：目录模式跳过 0 字节或过短文件并输出警告；单个包处理异常不再中断其余包。
+- **`getSystemInfoSync` / `getSystemInfo` 返回信息不完整**：补齐 `brand`、`model`、`system`、`screenWidth`、`screenHeight`、`statusBarHeight`、`SDKVersion`、`safeArea` 等字段，并触发 `success`/`complete` 回调，避免部分包异步阶段读取 undefined 崩溃。
+- **appid 路径带前后缀时无法解密**（上游 [#72](https://github.com/biggerstar/wedecode/issues/72)）：`extractWxid` 先精确匹配路径段，再在文件名/目录名中搜索 `wx[0-9a-f]{14,16}`（如 `wx..._406`）。
+- **主包目录下嵌套子目录中的分包不处理**（上游 [#86](https://github.com/biggerstar/wedecode/issues/86)）：目录模式递归收集嵌套目录中的分包/插件包，同时跳过 `OUTPUT`、`node_modules`、`.git` 以及其他小程序的主包。
+
+### Verification
+
+- 本机微信缓存中 64 个主包批量反编译全部完成（64/64，无崩溃）。
+- 上游 #90 提供的公开样本包：修复前崩溃，修复后完整编译结束。
+- 构造带后缀 appid 的路径可正常解密；主包目录嵌套子目录中的分包可被识别并解包。
+
+[0.11.1]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.1
+
 ## [0.11.0] - 2026-12-22
 
 首个社区维护版本，基于上游 `v0.10.6`（`13d08f8`）。定位为 drop-in 兼容的续作：保留原有 CLI 参数、产物结构与 GPL-3.0-or-later 协议。
@@ -18,7 +36,7 @@
 - **命令名保持 `wedecode`**：npm 包名为 `wedecode-next`，安装后默认命令仍是 `wedecode`（同时提供 `wedecode-next` 别名），可直接覆盖旧版全局命令，参数与输出结构兼容。
 - 常用基础库 API 桩：`getWindowInfo`、`getAppBaseInfo`、`getDeviceInfo`、`getAccountInfoSync`、`getLaunchOptionsSync`、`getEnterOptionsSync`、`getSystemInfoAsync`、`cloud`（`init` / `callFunction` / `callContainer` / `uploadFile` / `downloadFile` / `database` 等）、`private_getUserAgent`、`onEmbeddedMiniProgramHeightChange`、`onApiCategoryChange`。
 - 轻量 wxapkg 索引读取工具 `src/utils/wxapkg-peek.ts`：不落盘即可读取包内文件、解析 `app-config.json` 标题、判断主包。
-- 品牌与发布元数据：`wedecode-next` 包名与命令名、`v0.11.0` 版本号、`NOTICE` 致谢。
+- 品牌与发布元数据：`wedecode-next` npm 包名、默认命令 `wedecode`、`v0.11.0` 版本号、`NOTICE` 致谢。
 
 ### Verification
 
@@ -30,7 +48,7 @@
 以下上游 issue 尚未在本版本修复，欢迎在 [Issues](https://github.com/gy-0/wedecode-next/issues) 补充样本：
 
 - Skyline 渲染框架的 `fpcssb` WXML（上游 [#14](https://github.com/biggerstar/wedecode/issues/14)、[#49](https://github.com/biggerstar/wedecode/issues/49)）
-- 没有主包的目录 / 独立分包补救（上游 [#68](https://github.com/biggerstar/wedecode/issues/68)、[#75](https://github.com/biggerstar/wedecode/issues/75)、[#86](https://github.com/biggerstar/wedecode/issues/86)）
+- 完全没有主包的目录 / 独立分包补救（上游 [#68](https://github.com/biggerstar/wedecode/issues/68)、[#75](https://github.com/biggerstar/wedecode/issues/75)）
 - 个别包 `createElement called on an object that is not a valid instance of Document`（上游 [#71](https://github.com/biggerstar/wedecode/issues/71)）
 - 重新打包为 wxapkg（上游 [#12](https://github.com/biggerstar/wedecode/issues/12)）
 - 代码加固 / `__TENCENT_CHAOS_VM`（上游 [#42](https://github.com/biggerstar/wedecode/issues/42)）

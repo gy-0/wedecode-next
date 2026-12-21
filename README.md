@@ -25,12 +25,19 @@ npm i -g wedecode-next
 ```shell
 npm rm -g wedecode
 npm i -g wedecode-next
-wedecode --version   # v0.11.0
+wedecode --version   # v0.11.1
 ```
 
 > 说明：原 npm 包名 `wedecode` 不可转移，所以 npm 包名是 `wedecode-next`；**装完后的命令仍然是 `wedecode`**（同时保留 `wedecode-next` 别名）。参数、输出结构与原版兼容。
 
-## 这个版本修了什么（v0.11.0）
+## 最近更新（v0.11.1）
+
+- **更稳的反编译**：插件执行异常、空/损坏的 `.wxapkg` 不再中断整个流程；补全 `getSystemInfo` 返回字段，修复部分包异步阶段崩溃（#90）
+- **嵌套子目录分包**：主包目录里嵌套存放的分包/插件包会自动处理（#86）
+- **wxid 路径兼容**：路径/文件名带前后缀（如 `wx..._406`）也能正确解密（#72）
+- 实测本机微信缓存 64 个主包批量反编译 64/64 完成
+
+### v0.11.0 主要改动
 
 - **修复反编译卡死 / 无限刷「获取到未知属性」**：模拟的 `wx` 对象补上 `version`，含云开发 SDK 注入代码的包不再死循环
 - **修复小程序名称显示为 appid**：名称接口失效后，改为从主包 `app-config.json` 离线提取（全局标题为默认 `WeChat` 时取入口页标题），扫描列表重新显示中文名
