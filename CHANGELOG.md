@@ -2,6 +2,14 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.10] - 2026-12-22
+
+### Changed
+
+- 移除反编译结束后的「下一步：微信开发者工具 → 导入项目」提示，只保留成果统计与输出目录。
+
+[0.11.10]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.10
+
 ## [0.11.9] - 2026-12-22
 
 ### Changed
@@ -16,7 +24,7 @@
 
 - 启动加速：去掉启动 banner 前后 200ms/100ms、更新提示 350ms、模式选择 1000ms 的刻意等待和 bing 联网检测；banner 与版本号一次渲染；更新检查改后台请求 + 本地缓存（下次启动立即提示，不阻塞当前启动）。
 - 更新检查改为读取 GitHub Release（npm 未发布期间也能提示新版本；可用 WEDECODE_NO_UPDATE_CHECK=1 关闭）。
-- 反编译结束后输出成果摘要：用时、文件数、总体积、输出目录，以及微信开发者工具导入提示。
+- 反编译结束后输出成果摘要：用时、文件数、总体积、输出目录。
 - 统一错误处理：解包/解密/格式错误不再静默 exit(0)，而是给出可读提示并返回非零退出码；WEDECODE_DEBUG=true 可看堆栈。
 - 新增 scripts/install.sh 一键安装脚本。
 

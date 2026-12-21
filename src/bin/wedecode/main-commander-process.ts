@@ -96,9 +96,6 @@ export async function startMainCommanderProcess(args: string[], argMap: Record<s
   const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
   console.log('\n  ' + colors.green('✅ 完成') + colors.dim(' · ') + '用时 ' + elapsed + 's · ' + stats.files.toLocaleString() + ' 个文件 · ' + formatBytes(stats.bytes));
   console.log('  ' + colors.bold('输出目录  ') + colors.yellow(outputDir));
-  if (!argMap.unpackOnly) {
-    console.log(colors.dim('  下一步：微信开发者工具 → 导入项目 → 选择上面的目录'));
-  }
   if (argMap.openDir) {
     console.log(colors.dim('  正在打开输出目录...'));
     openFileExplorer(outputDir, () => void 0)
