@@ -1,66 +1,41 @@
-name: 🐛 报告 Bug
-description: 报告 Wedecode 中出现的 bug
-labels: ["bug"]
+name: Bug 反馈
+description: 反编译报错、卡死、产物异常
+labels: [bug]
 body:
-- type: input
-  attributes:
-    label: Wedecode 版本
-    description: |
-      你当前出现 bug 的 Wedecode 版本
+  - type: markdown
+    attributes:
+      value: |
+        反馈前请先脱敏：不要上传真实小程序的名称、appid、源码或未授权的包；只贴报错日志、目录结构或已脱敏的最小复现样本。
 
-    placeholder: 例如 v0.8.1
-  validations:
-    required: true
-- type: dropdown
-  attributes:
-    label: 你当前使用的操作系统
-    multiple: true
-    options:
-      - Windows
-      - macOS
-      - Ubuntu
-      - Other Linux
-  validations:
-    required: true
-- type: input
-  attributes:
-    label: 你当前使用的操作系统版本
-    description: |
-      你当前使用的操作系统版本
-
-    placeholder: "例如: Windows 10 | macOS 10.15.7 | Ubuntu 20.04"
-  validations:
-    required: true
-- type: dropdown
-  attributes:
-    label: 你当前使用的操作系统架构
-    options:
-      - x64
-      - x86
-      - arm64 (包括 Apple Silicon)
-  validations:
-    required: false
-- type: textarea
-  attributes:
-    label: Bug 描述
-    description: |
-      请详细描述你遇到的 bug。 (可以先看 issue 中没有类似的 bug 再反馈)
-  validations:
-    required: true
-- type: input
-  attributes:
-    label: wxapkg 文件 或 小程序名称
-    description: |
-      必须, 没小程序包无法复现问题, 我们将直接忽略该问题!!!  
-      请给出一个 wxapkg 下载地址，或者提供一个小程序的名称。  
-      该页面左下方 (Paste, drop, or click to add files) 可直接上传文件
-      或者各大网盘或者任意下载地址都行
-    placeholder: |
-      如果使用 github 直接上传则可忽略该框
-  validations:
-    required: false
-- type: textarea
-  attributes:
-    label: 额外信息
-    description: |
-      如果你的问题需要进一步解释，请在这里添加更多信息。
+        遇到「获取到未知属性」，可以先用 `WEDECODE_DEBUG=true wedecode ./path/to/package` 跑一遍再贴日志。
+  - type: input
+    id: version
+    attributes:
+      label: wedecode 版本
+      placeholder: "输出 wedecode --version 的结果"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 系统 / 微信版本
+      placeholder: "例如 macOS 26 / 微信 4.x，或 Windows 11 / 微信 4.x"
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题描述
+      placeholder: "报错日志、能否稳定复现、是自动扫描还是手动指定路径"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤 / 目录结构
+      placeholder: "命令参数或包的目录结构（appid 可打码）"
+  - type: dropdown
+    id: sample
+    attributes:
+      label: 能否提供脱敏后的最小样本？
+      options:
+        - 不能
+        - 可以，后续在评论里补充（已脱敏 / 已获授权）
