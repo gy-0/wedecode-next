@@ -26,11 +26,7 @@ export class UnpackWxapkg {
     /* 从 header 中读出当前包的文件数量 */
     let fileCount = headerBuffer.readUInt32BE(14);
     if (firstMark !== 0xbe || lastMark !== 0xed) {
-      console.log(` \n\u274C ${colors.red(
-        '这不是一个正确的小程序包,在微信3.8版本以下的 PC, MAC 包需要解密\n' +
-        '所以你需要尝试先使用项目中的解密工具 decryption-tool/UnpackMiniApp.exe 解密')}\n地址:  https://github.com/biggerstar/wedecode'`
-      )
-      process.exit(0)
+      throw new Error('这不是一个有效的小程序包（文件头校验失败），可能包损坏或尚未解密')
     }
     /* 将保存文件索引位置的数据 buffer 切出来 */
     const indexBuf = __APP_BUF__.subarray(14, indexInfoLength)
@@ -49,8 +45,7 @@ export class UnpackWxapkg {
       fileList.push(info);
     }
     if (!fileList.length) {
-      printLog(colors.red('\u274C  未成功解压小程序包.'))
-      process.exit(0)
+      throw new Error('未成功解压小程序包（包内文件列表为空）')
     }
     return fileList
   }
@@ -79,11 +74,7 @@ export class UnpackWxapkg {
         printLog(`\n \u25B6 检测到加密包，正在解密... (wxid: ${colors.blue(wxid)})`, {isStart: true});
         __APP_BUF__ = decryptWxapkg(wxid, __APP_BUF__);
       } else {
-        console.log(` \n\u274C ${colors.red(
-          '检测到加密包，但无法从路径中提取 wxid\n' +
-          '请确保包路径中包含小程序 appid (如 wx1234567890abcdef)')}`
-        );
-        process.exit(0);
+        throw new Error('检测到加密包，但无法从路径中提取 appid（wxid）；请确保路径或文件名包含 wx 开头的 appid，或使用 --wxid 手动指定');
       }
     }
 

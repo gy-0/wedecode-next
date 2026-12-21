@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { isWxAppid, printLog, sleep } from "@/utils/common";
 import path from "node:path";
+import os from "node:os";
 import {glob} from "glob";
 import {
   CacheClearEnum
@@ -8,46 +9,64 @@ import {
 import prompts from "@/bin/wedecode/inquirer";
 import colors from "picocolors";
 import pkg from "../../../package.json";
-import checkForUpdate from "update-check";
 import figlet from "figlet";
 import process from "node:process";
 import axios from "axios";
 
 
+function compareSemver(a: string, b: string): number {
+  const pa = a.replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+  const pb = b.replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return diff > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+function getUpdateCachePath(): string {
+  return path.join(os.homedir(), '.wedecode-next-update.json');
+}
+
+function readCachedUpdate(currentVersion: string): string | null {
+  try {
+    const data = JSON.parse(fs.readFileSync(getUpdateCachePath(), 'utf8'));
+    const latest = data && data.latestVersion;
+    if (latest && compareSemver(latest, currentVersion) > 0) return latest;
+  } catch (e) {}
+  return null;
+}
+
 /**
- * 查询是否有新版本
+ * 查询是否有新版本（GitHub Release）。后台请求并写本地缓存，下次启动立即提示，不阻塞启动。
  * */
 export function createNewVersionUpdateNotice(): {
   query(): void
-  notice(): Promise<void>
+  text(): string
 } {
-  let updateInfo: Record<any, any> | null
+  let latestVersion: string | null = readCachedUpdate(pkg.version);
   return {
-    /** 进行查询 */
     query() {
-      checkForUpdate(pkg).then(res => updateInfo = res).catch(() => void 0)
+      if (process.env.WEDECODE_NO_UPDATE_CHECK === 'true' || process.env.WEDECODE_NO_UPDATE_CHECK === '1') return
+      axios.get('https://api.github.com/repos/gy-0/wedecode-next/releases/latest', {
+        timeout: 1800,
+        headers: {'User-Agent': 'wedecode-next'}
+      }).then(res => {
+        const tag = res.data && res.data.tag_name
+        if (!tag) return
+        const ver = String(tag).replace(/^v/, '');
+        const hasNew = compareSemver(ver, pkg.version) > 0;
+        if (hasNew) latestVersion = ver;
+        try { fs.writeFileSync(getUpdateCachePath(), JSON.stringify({ latestVersion: hasNew ? ver : '', checkedAt: Date.now() })); } catch (e) {}
+      }).catch(() => void 0)
     },
-    /**
-     * 异步使用， 时间错开，因为查询需要时间， 如果查询到新版本， 则进行通知
-     * 基于 update-check 如果本次查到更新但是没通知， 下次启动将会从缓存中获取版本信息并通知
-     * */
-    async notice() {
-      await sleep(200)
-      if (updateInfo && updateInfo.latest) {
-        printLog(`
-    🎉  wedecode 有新版本:  v${pkg.version}  -->  v${updateInfo.latest}
-    🎄  您可以直接使用  ${colors.blue(`npm i -g wedecode-next@${updateInfo.latest}`)}  进行更新（命令仍为 wedecode）
-    💬  GitHub:  https://github.com/gy-0/wedecode-next/releases  
-      \n`, {
-          isStart: true,
-        })
-      } else {
-        printLog(`
-              🎄  当前使用版本:  v${pkg.version}
-      \n`, {
-          isStart: true,
-        })
+    text() {
+      if (latestVersion) {
+        return '\n    🎉  wedecode 有新版本:  v' + pkg.version + '  -->  v' + latestVersion +
+          '\n    🎄  更新:  ' + colors.blue('npm i -g https://github.com/gy-0/wedecode-next/releases/latest/download/wedecode-next.tgz') +
+          '\n    💬  Release:  https://github.com/gy-0/wedecode-next/releases/latest\n';
       }
+      return '\n              🎄  当前使用版本:  v' + pkg.version + '\n';
     }
   }
 }

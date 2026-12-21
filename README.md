@@ -29,6 +29,12 @@ npm i -g https://github.com/gy-0/wedecode-next/releases/latest/download/wedecode
 wedecode --version
 ```
 
+Mac / Linux 也可以一行安装：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/gy-0/wedecode-next/main/scripts/install.sh | bash
+```
+
 > 仓库和 npm 包名是 `wedecode-next`，**命令名保持 `wedecode`**（同时提供 `wedecode-next` 别名）。参数、输出结构与原版兼容，旧脚本不用改。
 
 ## 快速开始
@@ -75,6 +81,9 @@ wedecode ui
 
 - **不再卡死**：补上缺失的 `wx.version`，修复部分包在云开发 SDK 版本检查里无限循环、疯狂刷「获取到未知属性」的问题。未知属性日志默认静默，排查时用 `WEDECODE_DEBUG=true` 打开。
 - **小程序名称正常显示**：第三方名称接口失效后，改为从主包 `app-config.json` 离线读取名称，不依赖网络。
+- 启动秒开：去掉所有刻意等待，banner/版本/模式选择同屏出现，更新检查不阻塞启动
+- 反编译结束显示成果摘要（用时 / 文件数 / 体积 / 输出目录），错误统一友好提示并返回非零退出码
+- 更新检查改走 GitHub Release；新增一键安装脚本 scripts/install.sh
 - 选包界面重做为全屏 TUI：↑/↓ 选择、←/→ 翻页（Mac 无 PgUp/PgDn 也能用）、/ 实时搜索名字/APPID/路径、APPID 列 + 底部路径详情、Enter 开始、q 退出
 - 修改时间显示完整年份（YYYY-MM-DD HH:mm）
 - 扫描列表按 appid 去重只保留最新版本；小程序名称默认纯本地解析

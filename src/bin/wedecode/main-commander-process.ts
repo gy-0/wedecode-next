@@ -7,6 +7,7 @@ import DecompilationController from "@/decompilation-controller";
 import {sleep} from "@/utils/common";
 import prompts from "@/bin/wedecode/inquirer";
 import path from "node:path";
+import fs from "node:fs";
 import openFileExplorer from "open-file-explorer";
 
 /**
@@ -47,7 +48,30 @@ async function setInputAndOutputPath(config: Record<any, any>, opt: {
 /**
  * 执行主命令行程序流程
  * */
+function summarizeOutputDir(dir: string): { files: number; bytes: number } {
+  let files = 0, bytes = 0;
+  const walk = (current: string) => {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else {
+        files++;
+        try { bytes += fs.statSync(full).size; } catch (e) {}
+      }
+    }
+  };
+  try { walk(dir); } catch (e) {}
+  return { files, bytes };
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+}
+
 export async function startMainCommanderProcess(args: string[], argMap: Record<string, any>): Promise<boolean> {
+  const startedAt = Date.now();
   const hasInputPath = !!args[0]
   const hasOutputPath = !!argMap.out
   const isClear = argMap.clear
@@ -66,11 +90,17 @@ export async function startMainCommanderProcess(args: string[], argMap: Record<s
     wxid: argMap.wxid || null,
   })
   await decompilationController.startDecompilerProcess()
+  const outputDir = path.resolve(config.outputPath);
+  const stats = summarizeOutputDir(outputDir);
+  const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
+  console.log('\n  ' + colors.green('✅ 完成') + colors.dim(' · ') + '用时 ' + elapsed + 's · ' + stats.files.toLocaleString() + ' 个文件 · ' + formatBytes(stats.bytes));
+  console.log('  ' + colors.bold('输出目录  ') + colors.yellow(outputDir));
+  if (!argMap.unpackOnly) {
+    console.log(colors.dim('  下一步：微信开发者工具 → 导入项目 → 选择上面的目录'));
+  }
   if (argMap.openDir) {
-    console.log('\n \u25B6 打开文件管理器: ', colors.yellow(path.resolve(config.outputPath)))
-    openFileExplorer(config.outputPath, () => void 0)
-  }else {
-    console.log('\n \u25B6 输出路径: ', colors.yellow(path.resolve(config.outputPath)))
+    console.log(colors.dim('  正在打开输出目录...'));
+    openFileExplorer(outputDir, () => void 0)
   }
   await sleep(500)
   return true

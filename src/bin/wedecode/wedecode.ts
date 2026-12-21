@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { Command } from 'commander';
+import colors from 'picocolors';
 import pkg from '../../../package.json';
 import {clearScreen, printLog, sleep} from "@/utils/common";
 import {
@@ -27,15 +28,20 @@ program
   .option("--unpack-only", '只解包，不反编译')
   .option("--wxid <wxid>", '指定小程序 appid（用于解密 / 获取小程序信息）')
   .action(async (argMap: Record<any, any>, options: Record<any, any>) => {
-    await sleep(200)
     const args = options.args || []
     clearScreen()
-    await sleep(100)
-    printLog(createSlogan(), {isStart: true});
-    await notice.notice()
+    printLog(createSlogan() + '\n' + notice.text(), {isStart: true});
     /* ----------------------------------开始交互页面------------------------------------- */
-    await startMainCommanderProcess(args, argMap)
-    process.exit(0)
+    try {
+      await startMainCommanderProcess(args, argMap)
+      process.exit(0)
+    } catch (e: any) {
+      console.error('\n  ' + colors.red('❌ 执行失败：' + (e && e.message ? e.message : String(e))))
+      if (process.env.WEDECODE_DEBUG === 'true' || process.env.DEV === 'true') {
+        console.error(e && e.stack ? e.stack : e)
+      }
+      process.exit(1)
+    }
   })
 
 // 添加 ui 子命令
@@ -47,8 +53,7 @@ program
     const port = parseInt(options.port);
     
     clearScreen()
-    await sleep(100)
-    printLog(createSlogan(), {isStart: true});
+    printLog(createSlogan() + '\n' + notice.text(), {isStart: true});
     // 启动服务器
     new WorkspaceServer(port);
   })
