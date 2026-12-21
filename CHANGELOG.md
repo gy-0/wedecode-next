@@ -2,6 +2,14 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.6] - 2026-12-22
+
+### Fixed
+
+- 修复全屏 TUI 翻到行数较少的最后一页时，上一页残留行未清除的问题：每帧所有行补齐到终端宽度覆盖旧内容，终端 resize 时整屏重绘。
+
+[0.11.6]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.6
+
 ## [0.11.5] - 2026-12-22
 
 ### Changed

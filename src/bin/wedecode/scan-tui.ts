@@ -66,8 +66,15 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
 
   const getWidth = () => Math.max(50, (stdout.columns || 100) - 1);
   const separator = () => colors.dim("  " + "─".repeat(Math.max(10, getWidth() - 2)));
+  const stripAnsi = (value: string) => value.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
   const writeFrame = (lines: string[]) => {
-    stdout.write(SYNC_ON + ESC + "H" + lines.join("\n") + "\n" + ESC + "0J" + SYNC_OFF);
+    const maxWidth = getWidth() - 1;
+    // 每行都补满到终端宽度，覆盖上一帧残留内容（尤其是最后一页行数变少时）
+    const fitted = lines.map(line => {
+      const visibleWidth = displayWidth(stripAnsi(line));
+      return visibleWidth >= maxWidth ? line : line + " ".repeat(maxWidth - visibleWidth);
+    });
+    stdout.write(SYNC_ON + ESC + "H" + fitted.join("\n") + "\n" + ESC + "0J" + SYNC_OFF);
   };
   const columnWidths = () => {
     const sepLen = 2 * Math.max(0, columns.length - 1);
@@ -143,6 +150,7 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
     resolveResult(index);
   };
   const onResize = () => {
+    stdout.write(ESC + "2J" + ESC + "H");
     if (ready) renderTable();
     else renderLoading();
   };
