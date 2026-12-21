@@ -1,5 +1,4 @@
 import process from "node:process";
-import colors from "picocolors";
 
 export interface ScanTuiColumn {
   name: string;
@@ -15,6 +14,16 @@ const CURSOR_HIDE = ESC + "?25l";
 const CURSOR_SHOW = ESC + "?25h";
 const SYNC_ON = ESC + "?2026h";
 const SYNC_OFF = ESC + "?2026l";
+const COLOR = !process.env.NO_COLOR;
+
+const ansi = (open: string, close: string) => (text: string) => COLOR ? open + text + close : text;
+const bold = ansi(ESC + "1m", ESC + "22m");
+const accent = ansi(ESC + "38;5;208m", ESC + "39m");   // 暖橙
+const gold = ansi(ESC + "38;5;220m", ESC + "39m");      // 琥珀黄
+const muted = ansi(ESC + "38;5;245m", ESC + "39m");     // 暖灰
+const headerColor = ansi(ESC + "38;5;250m", ESC + "39m");
+const sepColor = ansi(ESC + "38;5;238m", ESC + "39m");
+const selectedStyle = ansi(ESC + "48;5;214m" + ESC + "38;5;232m" + ESC + "1m", ESC + "0m"); // 琥珀底深色字
 
 const WIDE_CHAR = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/;
 
@@ -52,14 +61,6 @@ function getPageSize(totalRows: number): number {
   return Math.max(3, Math.min(Math.max(totalRows, 1), rows - 11));
 }
 
-/**
- * 全屏 TUI 选包界面：
- * - 备用屏幕 + 整帧写入，所有行补满宽度覆盖上一帧，不闪屏
- * - 加载阶段进入 raw mode，方向键忽略，不会排队重放
- * - ↑/↓ 或 j/k 选择，←/→ 或 h/l 翻页（Mac 无 PgUp/PgDn 也能用）
- * - / 实时搜索名字、APPID 或路径，Esc 清除
- * - Enter 确认，q 退出；返回原始行下标，取消返回 -1
- */
 export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promise<Row[]>): Promise<number> {
   const stdin = process.stdin;
   const stdout = process.stdout;
@@ -74,7 +75,7 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
   const resultPromise = new Promise<number>((resolve) => { resolveResult = resolve; });
 
   const getWidth = () => Math.max(52, (stdout.columns || 100) - 1);
-  const separator = () => colors.dim("  " + "─".repeat(Math.max(10, getWidth() - 2)));
+  const separator = () => sepColor("  " + "─".repeat(Math.max(10, getWidth() - 2)));
   const writeFrame = (lines: string[]) => {
     const maxWidth = getWidth() - 1;
     const fitted = lines.map(line => {
@@ -112,9 +113,9 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
   };
 
   const titleLine = (rightText: string) => {
-    const left = "  " + colors.bold(colors.yellow("wedecode")) + colors.dim(" · 选择小程序包");
-    const right = colors.dim(rightText);
-    const gap = Math.max(2, getWidth() - displayWidth(stripAnsi(left)) - displayWidth(right) - 1);
+    const left = "  " + accent(bold("wedecode")) + muted(" · 选择小程序包");
+    const right = muted(rightText);
+    const gap = Math.max(2, getWidth() - displayWidth(stripAnsi(left)) - displayWidth(stripAnsi(right)) - 1);
     return left + " ".repeat(gap) + right;
   };
 
@@ -124,8 +125,8 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
       titleLine(""),
       separator(),
       "",
-      "  " + colors.yellow("正在读取小程序信息..."),
-      colors.dim("  只读本地微信缓存，不会上传任何内容 · Ctrl+C 取消"),
+      "  " + accent("正在读取小程序信息..."),
+      muted("  只读本地微信缓存，不会上传任何内容 · Ctrl+C 取消"),
       "",
     ]);
   };
@@ -140,16 +141,14 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
     const page = total ? Math.min(totalPages - 1, Math.floor(pointer / pageSize)) : 0;
     const first = page * pageSize;
     const last = Math.min(total, first + pageSize);
-    const longest = String(rows.length).length;
-    const indexWidth = Math.max(2, longest);
+    const indexWidth = Math.max(2, String(rows.length).length);
     const summary = "共 " + rows.length + " 个包 · 第 " + (page + 1) + "/" + totalPages + " 页";
-    const headerPrefix = " ".repeat(4 + indexWidth + 1);
 
     const lines: string[] = [
       "",
       titleLine(summary),
       separator(),
-      colors.dim("    " + " ".repeat(indexWidth) + "  " + columns.map((c, i) => padDisplay(c.name, widths[i])).join("  ")),
+      headerColor("    " + " ".repeat(indexWidth) + "  " + columns.map((c, i) => padDisplay(c.name, widths[i])).join("  ")),
     ];
 
     for (let i = first; i < last; i++) {
@@ -161,26 +160,33 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
       let line = marker + idx + "  " + cells;
       const plainWidth = displayWidth(line);
       if (plainWidth < width - 1) line += " ".repeat(width - 1 - plainWidth);
-      lines.push(selected ? colors.bgCyan(colors.black(line)) : line);
+      lines.push(selected ? selectedStyle(line) : line);
     }
 
     lines.push(separator());
     const current = total ? filtered[pointer] : null;
     if (current) {
       const detailPath = String(current.row.storagePath || current.row.mainPackagePath || "");
-      lines.push(colors.dim("  路径  ") + truncateDisplay(detailPath, Math.max(10, width - 10)));
+      lines.push(muted("  路径  ") + truncateDisplay(detailPath, Math.max(10, width - 10)));
     } else {
-      lines.push(colors.dim("  没有匹配的小程序包"));
+      lines.push(muted("  没有匹配的小程序包"));
     }
 
     if (searchMode) {
-      lines.push(colors.yellow("  搜索: ") + query + colors.yellow("▌") + colors.dim("   Enter 确认 · Esc 清除 · Backspace 删除"));
+      lines.push(accent("  搜索: ") + query + accent("▌") + muted("   Enter 确认 · Esc 清除 · Backspace 删除"));
     } else if (query.trim()) {
-      lines.push(colors.yellow("  筛选: " + query + " ") + colors.dim(" 匹配 " + filtered.length + "/" + rows.length + " 个 · 按 / 修改 · Esc 清除"));
+      lines.push(gold("  筛选: " + query + " ") + muted(" 匹配 " + filtered.length + "/" + rows.length + " 个 · 按 / 修改 · Esc 清除"));
     } else {
-      lines.push(colors.dim("  按 / 输入名称、APPID 或路径进行搜索"));
+      lines.push(muted("  按 / 输入名称、APPID 或路径进行搜索"));
     }
-    lines.push(colors.dim("  ↑/↓ 选择   ←/→ 翻页   / 搜索   Enter 开始反编译   q 退出"));
+
+    lines.push(
+      "  " + accent("↑/↓") + muted(" 选择   ") +
+      accent("←/→") + muted(" 翻页   ") +
+      accent("/") + muted(" 搜索   ") +
+      accent("Enter") + muted(" 开始反编译   ") +
+      accent("q") + muted(" 退出")
+    );
     writeFrame(lines);
   };
 
@@ -233,7 +239,6 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
       renderTable();
       return;
     }
-    // 忽略方向键/控制序列，只接受可打印字符
     if (s.startsWith("\x1b")) return;
     let appended = "";
     for (const ch of s) {
@@ -278,7 +283,6 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
       renderTable();
       return;
     }
-    const pageSize = getPageSize(Math.max(filtered.length, rows.length));
     if (s.includes(ESC + "A") || s === "k") {
       applyFilter();
       if (filtered.length) pointer = (pointer - 1 + filtered.length) % filtered.length;

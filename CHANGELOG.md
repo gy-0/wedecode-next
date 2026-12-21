@@ -2,6 +2,15 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.11] - 2026-12-22
+
+### Changed
+
+- 选包 TUI 改用暖橙（208）/ 琥珀（214）/ 暖灰配色：标题与按键提示橙色，选中行琥珀底深色字，去掉蓝绿色选中条。
+- Web UI 的状态提示色、Banner 与 CLI 演示图中的青色装饰元素统一为暖色系。
+
+[0.11.11]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.11
+
 ## [0.11.10] - 2026-12-22
 
 ### Changed
