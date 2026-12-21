@@ -1,0 +1,20 @@
+wedecode-next
+=============
+
+wedecode-next is a community-maintained fork of wedecode.
+
+Original project:
+  wedecode — https://github.com/biggerstar/wedecode
+  Original author: biggerstar and contributors
+  License: GPL-3.0-or-later
+
+Community maintenance:
+  Yuan (gy-0) — https://github.com/gy-0
+  Repository: https://github.com/gy-0/wedecode-next
+
+This repository is not affiliated with or endorsed by the original author.
+It retains the original project's copyright notices and the GPL-3.0-or-later
+license. Modifications and additions in this fork are also distributed under
+GPL-3.0-or-later.
+
+Upstream base: v0.10.6 (commit 13d08f86be07b56fcc2cef1d3333b9d806c038c6)

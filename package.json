@@ -1,10 +1,11 @@
 {
-  "name": "wedecode",
-  "version": "0.0.0",
+  "name": "wedecode-next",
+  "version": "0.11.0",
   "type": "module",
-  "description": "微信小程序源代码还原工具, 线上代码安全审计",
+  "description": "微信小程序 wxapkg 反编译工具（wedecode 持续维护版）— 修复停更后的 issue、离线解析小程序名称、稳定还原源码",
   "bin": {
-    "wedecode": "./dist/wedecode.js"
+    "wedecode": "./dist/wedecode.js",
+    "wedecode-next": "./dist/wedecode.js"
   },
   "scripts": {
     "bootstrap": "pnpm install",
@@ -32,18 +33,26 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/biggerstar/wedecode.git"
+    "url": "git+https://github.com/gy-0/wedecode-next.git"
   },
   "license": "GPL-3.0-or-later",
+  "contributors": [
+    {
+      "name": "biggerstar",
+      "url": "https://github.com/biggerstar"
+    }
+  ],
   "bugs": {
-    "url": "https://github.com/biggerstar/wedecode/issues"
+    "url": "https://github.com/gy-0/wedecode-next/issues"
   },
   "files": [
     "dist",
     "public",
-    "decryption-tool"
+    "decryption-tool",
+    "NOTICE",
+    "CHANGELOG.md"
   ],
-  "homepage": "https://github.com/biggerstar/wedecode#readme",
+  "homepage": "https://github.com/gy-0/wedecode-next#readme",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
@@ -97,6 +106,8 @@
     "vite-tsconfig-paths": "^5.1.4"
   },
   "keywords": [
+    "wedecode",
+    "wedecode-next",
     "wxapkg",
     "Decompilation",
     "小程序",

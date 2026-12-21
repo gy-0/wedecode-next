@@ -178,11 +178,11 @@ export class WorkspaceServer {
           <!DOCTYPE html>
           <html>
           <head>
-            <title>Wedecode - 文件未找到</title>
+            <title>Wedecode Next - 文件未找到</title>
             <meta charset="UTF-8">
           </head>
           <body>
-            <h1>Wedecode 微信小程序反编译工具</h1>
+            <h1>Wedecode Next 微信小程序反编译工具</h1>
             <p>抱歉，前端文件未找到。</p>
             <p>请确保 public 目录已正确包含在安装包中。</p>
             <p>当前查找路径: ${indexPath}</p>

@@ -36,8 +36,8 @@ export function createNewVersionUpdateNotice(): {
       if (updateInfo && updateInfo.latest) {
         printLog(`
     🎉  wedecode 有新版本:  v${pkg.version}  -->  v${updateInfo.latest}
-    🎄  您可以直接使用  ${colors.blue(`npm i -g wedecode@${updateInfo.latest}`)}  进行更新
-    💬  npm地址:  https://www.npmjs.com/package/wedecode  
+    🎄  您可以直接使用  ${colors.blue(`npm i -g wedecode-next@${updateInfo.latest}`)}  进行更新（命令仍为 wedecode）
+    💬  GitHub:  https://github.com/gy-0/wedecode-next/releases  
       \n`, {
           isStart: true,
         })

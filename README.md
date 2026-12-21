@@ -1,173 +1,109 @@
-<h1 align="center">Wedecode</h1>
-<br/>
+<h1 align="center">wedecode</h1>
+
+<p align="center"><b>微信小程序 <code>wxapkg</code> 反编译工具 · 持续维护版</b><br/>由 <a href="https://github.com/gy-0">gy-0</a> 维护</p>
+
 <p align="center">
-    <a href="https://npmjs.com/package/wedecode">
-        <img src="https://img.shields.io/npm/v/wedecode.svg" alt="npm package">
-    </a>
-    <a href="https://img.shields.io/npm/l/wedecode">
-      <img src="https://img.shields.io/npm/l/wedecode?" alt="license"/>
-    </a>
-   <img src="https://img.shields.io/badge/%E5%BE%AE%E4%BF%A1%E7%89%88%E6%9C%AC-%3E=20180111-brightgreen.svg" alt="license"/>
-
+  <a href="https://github.com/gy-0/wedecode-next/stargazers"><img src="https://img.shields.io/github/stars/gy-0/wedecode-next?style=flat" alt="GitHub stars"></a>
+  <a href="https://github.com/gy-0/wedecode-next/releases"><img src="https://img.shields.io/github/v/release/gy-0/wedecode-next" alt="GitHub release"></a>
+  <a href="https://www.npmjs.com/package/wedecode-next"><img src="https://img.shields.io/npm/v/wedecode-next.svg" alt="npm package"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="license"></a>
+  <img src="https://img.shields.io/badge/%E5%BE%AE%E4%BF%A1%E7%89%88%E6%9C%AC-%3E=20180111-brightgreen.svg" alt="wechat version">
 </p>
-<br/>
 
+**原版 wedecode 已经停更。这个仓库是它的持续维护版：修复社区反馈的问题、跟进新版微信，命令和参数保持完全兼容。**
 
-**微信 `wxapkg` 反编译工具，已经支持大多数小程序完美还原**
+`Windows` / `macOS` / `Linux` 全平台支持。
 
-**`Windows` `MacOS` `Linux` 跨平台支持**
+## 安装（命令名不变）
+
+```shell
+npm i -g wedecode-next
+```
+
+安装后直接使用 **`wedecode`** 命令，**不需要改脚本、不需要改习惯**。如果你之前全局装过旧版，它会直接覆盖 `wedecode` 命令；遇到冲突就先卸旧包再装：
+
+```shell
+npm rm -g wedecode
+npm i -g wedecode-next
+wedecode --version   # v0.11.0
+```
+
+> 说明：原 npm 包名 `wedecode` 不可转移，所以 npm 包名是 `wedecode-next`；**装完后的命令仍然是 `wedecode`**（同时保留 `wedecode-next` 别名）。参数、输出结构与原版兼容。
+
+## 这个版本修了什么（v0.11.0）
+
+- **修复反编译卡死 / 无限刷「获取到未知属性」**：模拟的 `wx` 对象补上 `version`，含云开发 SDK 注入代码的包不再死循环
+- **修复小程序名称显示为 appid**：名称接口失效后，改为从主包 `app-config.json` 离线提取（全局标题为默认 `WeChat` 时取入口页标题），扫描列表重新显示中文名
+- **补齐常用基础库 API 桩**：`getWindowInfo`、`getAppBaseInfo`、`getDeviceInfo`、`getAccountInfoSync`、`getLaunchOptionsSync`、`getEnterOptionsSync`、`getSystemInfoAsync`、`cloud`、`private_getUserAgent` 等
+- **未知属性日志默认静默**：不再刷屏拖慢编译；`WEDECODE_DEBUG=true` 可打开排查
+- **识别非标准命名主包**：不再只认 `__APP__.wxapkg` / `app.wxapkg`，读取包内索引判断主包
+- 完整变更见 [CHANGELOG.md](CHANGELOG.md)
+
+## 使用
+
+```shell
+# 交互式扫描本机微信缓存的小程序包（列表会显示小程序名称）
+wedecode
+
+# 启动 Web UI
+wedecode ui
+
+# 手动指定一个包 / 目录
+wedecode ./name.wxapkg
+wedecode ./
+
+# 指定输出目录
+wedecode ./ --out ./output_path --clear
+
+# 只解包不反编译
+wedecode ./ --unpack-only
+
+# 指定 appid（用于解密 / 获取信息）
+wedecode ./ --wxid wx1234567890abcdef
+```
+
+> macOS 需要给终端/运行进程开启「完全磁盘访问权限」，否则扫描微信缓存目录会返回空。
 
 ## 支持功能
 
-SUPPORT
-
-- [x] **支持 `小程序` 还原**
-- [x] **支持 `小游戏` 还原**
-- [x] **支持分包代码和插件代码还原**
-- [x] **完美还原目录结构和源代码**
-  - [x] **`JS` 代码还原**
-  - [x] **`WXML` 代码还原**
-  - [x] **`WXSS` 代码还原**
-  - [x] **`WXS` 代码还原**
-  - [x] **`JSON` 文件还原**
-- [x] **其他类型文件还原 ( 媒体资源，wasm, workers...等 )**
-- [x] **所有代码美化输出**
+- [x] **小程序还原**
+- [x] **小游戏还原**
+- [x] **分包代码和插件代码还原**
+- [x] **还原目录结构和源代码**：`JS` / `WXML` / `WXSS` / `WXS` / `JSON`
+- [x] **其他类型文件还原**（媒体资源、wasm、workers 等）
+- [x] **代码美化输出**
 - [x] **小程序包扫描**
-- [x] **可视化UI操作**
+- [x] **可视化 UI 操作**
 - [x] **小程序自动解密**
 
-## 方式一:  在线运行方式
+## 调试 / 反馈
 
-![wedecode-ui.png](images/wedecode-ui.png)
-
-如果你不想安装 Wedecode 工具， 可以直接在 GitHub 上运行可视化版本( 对网络连通性要求很高 )
-
-> 运行方式: `本界面右上角 Use this template` -> `Open in a codespace`   
-
-
-之后等待 codespace 初始化完成就行了, 启动后会自动安装一些环境依赖，过程可能会比较久， 请耐心等待  
-
-等网页编辑器初始化完成后，打开终端执行  `npm run ui`  
-
-之后 `ctrl + 鼠标左键` 打开终端上显示的 `http://localhost:3000` 即可使用可视化操作页面
-
-## 方式二:  本地电脑安装
-
-### 准备
-
-该工具只能在有 `nodejs` 环境设备上运行， 如果您还没有 `nodejs` 环境，点这里 [去准备环境](https://nodejs.org/)  
-nodejs 版本最好使用 v18+  
-
-### 安装工具
-
-全局安装， 安装完成后在任意终端都可使用
+遇到新的「获取到未知属性」时，用调试模式运行并把日志发到本仓库 [Issues](https://github.com/gy-0/wedecode-next/issues)：
 
 ```shell
-# window
-  npm i wedecode -g
-# mac
-  sudo npm i wedecode -g
+WEDECODE_DEBUG=true wedecode ./path/to/package
 ```
 
-### 本地运行(四种启动方式)
+反馈时请带上微信版本、报错日志（**不要附带真实小程序的名称、appid 或源码**）。
 
-命令行打开网页可视化操作页面
-```shell
-  wedecode ui
-```
-
-命令行直接输入 wedecode 即可运行, 全程自动引导
+## 从源码构建
 
 ```shell
-  wedecode
+git clone https://github.com/gy-0/wedecode-next.git
+cd wedecode-next
+pnpm install
+pnpm build        # 或 ./node_modules/.bin/vite build
+node dist/wedecode.js --version
 ```
 
-![wedecode.png](images/wedecode.png)
+> pnpm v10+ 如果提示 `Ignored build scripts: esbuild`，执行 `pnpm approve-builds` 允许 esbuild 即可。
 
-![wedecode-scan.png](images/wedecode-scan.png)
+## 参与贡献
 
-命令行直接指定参数
+- 本项目持续处理社区 issue（当前重点：Skyline `fpcssb` WXML、无主包/独立分包、代码加固、重新打包等），欢迎认领或提 PR。
+- 提交前请先运行构建并自测；PR 请说明复现步骤与验证结果。
+- 问题反馈与功能建议统一走 [本仓库 Issues](https://github.com/gy-0/wedecode-next/issues)。
 
-```shell
-# 手动指定一个包
-  wedecode ./name.wxapkg
-# 或者  编译当前命令行所在文件夹内的所有包
-  wedecode ./
-# 或者  编译当前命令行所在文件夹下名为 dirname 文件夹的所有包
-  wedecode ./dirname
-# 或者: 将编译结果输出到指定目录 --out 为输出目录
-  wedecode ./  --out ./output_path
-# 你也可以预设任意命令行参数， 在交互时将不会向您提问， 例如
-  wedecode --out output_path --clear --open-dir
-```
+## 来源与致谢
 
-使用源码运行
-
-```shell
-  git clone https://github.com/biggerstar/wedecode
-  cd wedecode
-  npm install  # 如果 npm 安装很慢， 可以使用右侧命令换国内的淘宝源  npm config set registry https://registry.npmmirror.com
-  npm run start
-  # 或 
-  npm run ui
-```
-
-### 命令参数
-
-| 参数                  | 作用                         |
-|---------------------|----------------------------|
-| `ui`                | 启动本地可视化操作页面            |
-| `<packages...>`     | 包所在路径，可以是文件或者目录            |
-| `-o, --out  <path>` | 产物及输出路径， 未指定默认放到同级目录下的 OUTPUT |
-| `--open-dir`        | 结束编译后打开查看产物目录               |
-| `--clear`           | 是否清空旧产物                    |
-| `--px`              | 是否使用 px 像素单位解析 css， 默认使用的是 rpx 单位 |
-| `--unpack-only`     | 是否只进行解包，不进行反编译             |
-
-### polyfill
-
-在编译过程中， 在包所在文件夹在创建一个 polyfill 目录，如果发现里面的模块和输出到产物中的模块路径名称一致，
-将会使用自定义的js模块，忽略原本js模块的编译
-
-```
-小程序包所在位置目录结构
-  
-├── target_dir  
-│   ├── xxx.wxapkg    
-│   ├── xxx-sub.wxapkg    
-│   └── polyfill/  
-│       └── @babel/    
-│           └── array.js    
-
-```
-
-```
-输出产物目录结构   
-
-├── OUTPUT  
-│   ├─ app.json  
-│   ├─ pages/  
-│   ├─ components/  
-│   ├─ @babel/  
-│      └── array.js
-```
-
-### QA
-
-1. Q: 为何编译出来好多文件只有默认模板?  
-   A: 这可能是缺失分包，你需要把分包放在一起编译， 你可以在 app.config.json 或者 app.json 文件中查看你依赖的分包信息,    
-   在编译产物中出现默认模板是因为小程序会检查依赖，为了保证在缺失某些分包的情况下正常运行而生成的默认模板
-
-## 贡献者
-
-感谢所有为这个项目做出贡献的开发者！
-
-<a href="https://github.com/biggerstar/wedecode/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=biggerstar/wedecode" alt="贡献者列表" />
-</a>
-
-### 免责声明
-
-该工具仅限用于: 线上代码安全审计以便快速发现漏洞, 学习反编译原理,  
-请遵守国家法律, 严禁任何非法用途,  
-若你使用的范围不在国家法律允许的范围内， 造成的一切法律后果与作者无关。  
+本项目基于 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)（作者 biggerstar 及贡献者，GPL-3.0-or-later）继续维护。原始版权归原作者及贡献者所有，详见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。本项目是独立维护版本，不代表原项目官方。

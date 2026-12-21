@@ -18,7 +18,7 @@ const program = new Command();
 program
   .name('wedecode')
   .usage("<command> [options]")
-  .description('\u25B6 wxapkg 反编译工具')
+  .description('\u25B6 wxapkg 反编译工具（持续维护版）')
   .version(pkg.version)
   .option("-o, --out <out-path>", '指定编译输出地目录， 正常是主包目录')
   .option("--open-dir", ' 结束编译后打开查看产物目录')
