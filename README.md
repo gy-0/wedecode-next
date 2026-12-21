@@ -61,7 +61,13 @@ wedecode ui
 
 ## 界面预览
 
-<p align="center"><img src="assets/webui-v2.png" alt="Web UI 界面预览" width="480"></p>
+**CLI** — 日常反编译直接命令行搞定：
+
+<p align="center"><img src="assets/cli-demo.svg" alt="CLI 界面演示" width="760"></p>
+
+**Web UI** — 需要拖拽上传、看日志时可以执行 wedecode ui：
+
+<p align="center"><img src="assets/webui-v2.png" alt="Web UI 界面预览" width="420"></p>
 
 ## 为什么用这个版本
 

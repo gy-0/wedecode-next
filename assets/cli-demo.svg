@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600">
+  <defs>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+      .cjk { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Hiragino Sans GB", sans-serif; }
+    </style>
+  </defs>
+  <rect x="10" y="10" width="1260" height="580" rx="24" fill="#1c1b1a"/>
+  <rect x="0" y="0" width="1260" height="580" rx="24" fill="#171513" stroke="#1c1b1a" stroke-width="6"/>
+  <line x1="6" y1="54" x2="1254" y2="54" stroke="#302a25" stroke-width="2"/>
+  <circle cx="36" cy="28" r="7" fill="#ff5f56"/>
+  <circle cx="58" cy="28" r="7" fill="#ffbd2e"/>
+  <circle cx="80" cy="28" r="7" fill="#27c93f"/>
+  <text x="108" y="34" class="mono" font-size="17" fill="#9b8d7e">wedecode — interactive CLI</text>
+
+  <g class="mono" font-size="21">
+    <text x="36" y="100" fill="#ff7a1a">$</text><text x="62" y="100" fill="#f1e9dc">wedecode</text>
+    <text x="62" y="136" class="cjk" font-size="18" fill="#9b8d7e">▶ 自动扫描小程序包...</text>
+
+    <text x="74" y="184" font-size="16" fill="#9b8d7e">NAME</text>
+    <text x="360" y="184" font-size="16" fill="#9b8d7e">APPID</text>
+    <text x="636" y="184" font-size="16" fill="#9b8d7e">UPDATED</text>
+    <line x1="62" y1="198" x2="760" y2="198" stroke="#3d352e" stroke-width="1.5"/>
+
+    <text x="74" y="232" fill="#f1e9dc">  demo-store</text>
+    <text x="360" y="232" fill="#9b8d7e">wx0000000000000001</text>
+    <text x="636" y="232" fill="#9b8d7e">12-22 03:20</text>
+
+    <text x="74" y="268" fill="#ff7a1a">&gt; demo-utils</text>
+    <text x="360" y="268" fill="#f1e9dc">wx0000000000000002</text>
+    <text x="636" y="268" fill="#f1e9dc">12-22 03:18</text>
+
+    <text x="36" y="330" fill="#ff7a1a">$</text><text x="62" y="330" fill="#f1e9dc">wedecode ./packages/demo-store --out ./output --clear</text>
+    <text x="62" y="368" class="cjk" font-size="18" fill="#f1e9dc">▶ 解小程序压缩包 __APP__.wxapkg 成功! 文件总数: 130</text>
+    <text x="62" y="402" class="cjk" font-size="18" fill="#f1e9dc">▶ 反编译所有 wxml 文件成功.</text>
+    <text x="62" y="436" class="cjk" font-size="18" fill="#7ee787">✅ 编译流程结束!</text>
+    <text x="62" y="470" class="cjk" font-size="18" fill="#9b8d7e">输出路径: ./output</text>
+
+    <text x="36" y="514" fill="#ff7a1a">$</text><text x="62" y="514" fill="#f1e9dc">wedecode ui</text>
+    <text x="62" y="550" class="cjk" font-size="18" fill="#ffd447">→ 打开 http://localhost:3000</text>
+  </g>
+
+  <!-- sticky note -->
+  <g transform="rotate(4 1050 210)">
+    <rect x="948" y="126" width="234" height="150" rx="8" fill="#1c1b1a"/>
+    <rect x="940" y="118" width="234" height="150" rx="8" fill="#ffd447" stroke="#1c1b1a" stroke-width="4"/>
+    <text x="962" y="166" class="mono" font-size="21" font-weight="800" fill="#1c1b1a">wedecode</text>
+    <text x="962" y="204" class="mono" font-size="16" font-weight="700" fill="#1c1b1a">same command</text>
+    <text x="962" y="232" class="mono" font-size="16" font-weight="700" fill="#1c1b1a">same flags</text>
+    <text x="1126" y="252" class="mono" font-size="22" font-weight="800" fill="#ff7a1a">→</text>
+  </g>
+  <path d="M1210 82 l6 13 14 2 -10 10 3 14 -13 -7 -13 7 3 -14 -10 -10 14 -2z" fill="#0fa3a3" stroke="#1c1b1a" stroke-width="3" stroke-linejoin="round"/>
+</svg>
