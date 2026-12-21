@@ -4,6 +4,18 @@ import path from 'node:path';
 import { PackageInfoResult } from '@/typings';
 import { printLog } from '@/utils/common';
 import { readLocalFile } from '@/utils/fs-process';
+import { extractTitleFromWxapkg, parseAppConfigTitle } from '@/utils/wxapkg-peek';
+
+export interface WxAppInfoLookupOptions {
+  /** 主包 wxapkg 路径，用于从包内 app-config.json 离线提取名称 */
+  packagePath?: string;
+  /** 反编译产物中 app-config.json 的路径 */
+  appConfigPath?: string;
+  /** 本地取不到名称时是否尝试远程接口，默认 true */
+  useRemote?: boolean;
+  /** 静默模式（批量扫描时避免日志刷屏） */
+  silent?: boolean;
+}
 
 /**
  * 小程序信息工具类
@@ -11,17 +23,67 @@ import { readLocalFile } from '@/utils/fs-process';
  */
 export class WxAppInfoUtils {
   /**
-   * 从远程API获取小程序信息
+   * 从本地包提取小程序名称（不依赖网络）
+   * 1. 反编译产物中的 app-config.json
+   * 2. 主包 wxapkg 内的 app-config.json
+   */
+  static extractLocalAppInfo(
+    appid: string,
+    options: WxAppInfoLookupOptions = {}
+  ): Partial<PackageInfoResult> | null {
+    try {
+      if (options.appConfigPath && fs.existsSync(options.appConfigPath)) {
+        const content = readLocalFile(options.appConfigPath);
+        if (content) {
+          const nickname = parseAppConfigTitle(JSON.parse(content));
+          if (nickname) return { appid, nickname, description: '' };
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+    try {
+      if (options.packagePath && fs.existsSync(options.packagePath)) {
+        const nickname = extractTitleFromWxapkg(options.packagePath, appid);
+        if (nickname) return { appid, nickname, description: '' };
+      }
+    } catch (e) {
+      // ignore
+    }
+    return null;
+  }
+
+  /**
+   * 获取小程序信息
+   * 优先从本地包内的 app-config.json 提取名称，失败后再尝试远程接口
    * @param appid 小程序的appid
+   * @param options 本地路径 / 静默等选项
    * @returns 小程序信息或空对象
    */
-  static async getWxAppInfo(appid: string): Promise<Partial<PackageInfoResult>> {
+  static async getWxAppInfo(
+    appid: string,
+    options: WxAppInfoLookupOptions = {}
+  ): Promise<Partial<PackageInfoResult>> {
+    const { silent = false, useRemote = true } = options;
+
+    const localInfo = this.extractLocalAppInfo(appid, options);
+    if (localInfo && localInfo.nickname) {
+      if (!silent) {
+        printLog(`✅ 从本地包解析到小程序信息: ${localInfo.nickname}`, { isEnd: true });
+      }
+      return localInfo;
+    }
+
+    if (!useRemote) return {};
+
     try {
-      printLog(`🔍 正在获取小程序信息: ${appid}`, { isEnd: true });
+      if (!silent) {
+        printLog(`🔍 正在获取小程序信息: ${appid}`, { isEnd: true });
+      }
       const response = await axios.post('https://kainy.cn/api/weapp/info/', {
         appid: appid
       }, {
-        timeout: 10000, // 10秒超时
+        timeout: 5000,
         headers: {
           'Content-Type': 'application/json'
         }
@@ -30,16 +92,22 @@ export class WxAppInfoUtils {
       // API返回格式: {code: 0, data: {nickname: "...", appid: "..."}}
       if (response.data && response.data.code === 0 && response.data.data && response.data.data.nickname) {
         const appInfo = response.data.data;
-        printLog(`✅ 成功获取小程序信息: ${appInfo.nickname}`, { isEnd: true });
+        if (!silent) {
+          printLog(`✅ 成功获取小程序信息: ${appInfo.nickname}`, { isEnd: true });
+        }
         return appInfo;
       } else {
-        printLog(`⚠️ 获取到的小程序信息为空或格式不正确`, { isEnd: true });
+        if (!silent) {
+          printLog(`⚠️ 获取到的小程序信息为空或格式不正确`, { isEnd: true });
+        }
         return {};
       }
     } catch (error) {
-      printLog(`❌ 获取小程序信息失败: ${error.message}`, { isEnd: true });
-      if (error.response) {
-        printLog(`📄 API错误响应: ${JSON.stringify(error.response.data)}`, { isEnd: true });
+      if (!silent) {
+        printLog(`⚠️ 远程小程序信息接口不可用，已跳过: ${error.message}`, { isEnd: true });
+        if (error.response) {
+          printLog(`📄 API错误响应: ${JSON.stringify(error.response.data)}`, { isEnd: true });
+        }
       }
       return {};
     }
@@ -52,7 +120,7 @@ export class WxAppInfoUtils {
    * @param serverPort 服务器端口，默认3000
    */
   static async updateWorkspaceAppInfo(
-    workspaceId: string, 
+    workspaceId: string,
     appInfo: Partial<PackageInfoResult>,
     serverPort: number = 3000
   ): Promise<void> {
@@ -83,18 +151,23 @@ export class WxAppInfoUtils {
    * 获取并更新小程序信息的完整流程
    * @param workspaceId 工作区ID
    * @param appid 小程序appid
-   * @param outputPath 输出路径，用于提取本地信息（已废弃，不再使用）
+   * @param outputPath 输出路径，用于提取本地信息（app-config.json）
    * @param serverPort 服务器端口，默认3000
+   * @param options 额外的本地路径 / 静默等选项
    */
   static async fetchAndUpdateAppInfo(
-    workspaceId: string, 
+    workspaceId: string,
     appid: string,
     outputPath?: string,
-    serverPort: number = 3000
+    serverPort: number = 3000,
+    options: WxAppInfoLookupOptions = {}
   ): Promise<void> {
-    // 只从远程API获取信息
-    const appInfo = await this.getWxAppInfo(appid);
-    
+    const lookupOptions: WxAppInfoLookupOptions = {
+      ...options,
+      appConfigPath: options.appConfigPath || (outputPath ? path.join(outputPath, 'app-config.json') : undefined),
+    };
+    const appInfo = await this.getWxAppInfo(appid, lookupOptions);
+
     // 如果有任何信息，就更新工作区
     if (appInfo && Object.keys(appInfo).length > 0) {
       await this.updateWorkspaceAppInfo(workspaceId, appInfo, serverPort);
@@ -158,7 +231,7 @@ export class WxAppInfoUtils {
     // 首先尝试从app.json中提取
     const appJsonPath = path.join(outputPath, 'app.json');
     let appId = this.extractAppIdFromAppJson(appJsonPath);
-    
+
     if (appId) {
       printLog(`📱 从app.json中找到appid: ${appId}`, { isEnd: true });
       return appId;
@@ -181,24 +254,27 @@ export class WxAppInfoUtils {
     wxid?: string | null
   ): Promise<void> {
     if (!workspaceId) return;
-    
+
     try {
       let appid: string | null = null;
-      
+      const outputPath = packInfo.pathInfo?.outputPath || packInfo.outputPath;
+
       // 优先使用用户提供的wxid
       if (wxid && wxid.trim()) {
         appid = wxid.trim();
       } else {
         // 如果用户没有提供wxid，则从反编译结果中提取
-        const outputPath = packInfo.pathInfo?.outputPath || packInfo.outputPath;
         appid = this.extractAppIdFromMultipleSources(outputPath);
         if (appid) {
           printLog(`🔍 从反编译文件中发现小程序ID: ${appid}，正在获取详细信息...`, { isEnd: true });
         }
       }
-      
+
       if (appid) {
-        await this.fetchAndUpdateAppInfo(workspaceId, appid, undefined, serverPort);
+        await this.fetchAndUpdateAppInfo(workspaceId, appid, outputPath, serverPort, {
+          packagePath: packInfo.inputPath,
+          appConfigPath: outputPath ? path.join(outputPath, 'app-config.json') : undefined,
+        });
       } else {
         printLog(`⚠️ 未能找到小程序ID，跳过信息获取`, { isEnd: true });
       }

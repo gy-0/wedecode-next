@@ -102,6 +102,8 @@ export type SacnPackagesPathItem = {
   appId: string;
   path: string;
   storagePath: string;
+  /** 主包 wxapkg 的完整路径 */
+  mainPackagePath?: string;
 }
 
 export type PackageInfoResult = {

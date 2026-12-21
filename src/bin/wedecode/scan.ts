@@ -7,8 +7,8 @@ import colors from "picocolors";
 import prompts from "@/bin/wedecode/inquirer";
 import { AppMainPackageNames, globPathList, YesOrNoEnum } from "@/bin/wedecode/enum";
 import { findWxAppIdForPath, findWxAppIdPath, getPathSplitList, stopCommander } from "@/bin/wedecode/common";
+import { looksLikeMainPackage } from "@/utils/wxapkg-peek";
 import fs from "node:fs";
-import os from "node:os";
 
 /**
  * 判断是否是个可能扫描大量文件系统的路径
@@ -22,44 +22,60 @@ function inDangerScanPathList(_path: string) {
 }
 
 /**
+ * 在一个目录的多个 .wxapkg 中选出主包：
+ * 1. 标准名称 (__APP__.wxapkg / app.wxapkg)
+ * 2. 非标准名称：排除明显的分包/插件包后，读取包内文件判断是否包含 app-service.js / game.js 等主包特征
+ * */
+function pickMainPackage(files: string[]): string | null {
+  const standardMain = files.find(file => AppMainPackageNames.includes(path.basename(file)));
+  if (standardMain) return standardMain;
+  const candidates = files.filter(file => {
+    const base = path.basename(file);
+    if (base.startsWith('_')) return false;
+    if (/^__PLUGINCODE__\.wxapkg$/i.test(base)) return false;
+    return true;
+  });
+  return candidates.find(file => looksLikeMainPackage(file)) || null;
+}
+
+/**
  * 通过指定的目录找到该目录下子目录中的所有小程序包
  * */
 function findWxMiniProgramPackDir(manualScanPath: string) {
   const foundPackageList: SacnPackagesPathItem[] = []
-  glob.globSync(path.resolve(manualScanPath, '**/*.wxapkg'), {
+  const wxapkgPathList = glob.globSync(path.resolve(manualScanPath, '**/*.wxapkg'), {
     dot: true,
     windowsPathsNoEscape: true,
     nocase: true
   })
-    .map((_path) => {
-      const foundMainPackage = AppMainPackageNames.find(fileName => _path.endsWith(fileName))
-      if (foundMainPackage) return _path
-      return false
+  const filesByDir = new Map<string, string[]>()
+  wxapkgPathList.forEach(filePath => {
+    const dir = path.dirname(filePath)
+    const list = filesByDir.get(dir) || []
+    list.push(filePath)
+    filesByDir.set(dir, list)
+  })
+  filesByDir.forEach((files, dir) => {
+    const mainFile = pickMainPackage(files)
+    if (!mainFile) return
+    const foundPath = findWxAppIdPath(mainFile)
+    const isFoundWxId = !!foundPath
+    let appIdPath = path.dirname(mainFile)
+    const { partList } = getPathSplitList(appIdPath)
+    let appId = partList.filter(Boolean).pop() // 默认使用所在文件夹名称
+    if (isFoundWxId) {
+      appIdPath = foundPath
+      // 如果有找到 appId 则使用其作为名称
+      appId = findWxAppIdForPath(mainFile)
+    }
+    foundPackageList.push({
+      isAppId: isFoundWxId,
+      appId: appId,
+      path: isFoundWxId ? foundPath : appIdPath,
+      storagePath: dir,
+      mainPackagePath: mainFile
     })
-    .filter(Boolean)
-    .reduce((pre: string[], cur: string) => {
-      if (pre.includes(cur)) return pre
-      pre.push(cur)
-      return pre
-    }, [])
-    .forEach(_path => {
-      const foundPath = findWxAppIdPath(_path)
-      const isFoundWxId = !!foundPath
-      let appIdPath = path.dirname(_path)
-      const { partList } = getPathSplitList(appIdPath)
-      let appId = partList.filter(Boolean).pop() // 默认使用所在文件夹名称
-      if (isFoundWxId) {
-        appIdPath = foundPath
-        // 如果有找到 appId 则使用其作为名称
-        appId = findWxAppIdForPath(_path)
-      }
-      foundPackageList.push({
-        isAppId: isFoundWxId,
-        appId: appId,
-        path: isFoundWxId ? foundPath : appIdPath,
-        storagePath: path.dirname(_path)
-      })
-    })
+  })
   return foundPackageList
 }
 
@@ -140,7 +156,7 @@ export async function startSacnPackagesProcess(manualScanPath?: string): Promise
         description: item.storagePath
       }
       const appId = item.appId
-      const { nickname, description } = await getWxAppInfo(appId);
+      const { nickname, description } = await getWxAppInfo(appId, item.mainPackagePath);
       return {
         appName: nickname || appId,
         updateDate: dateString,
@@ -168,8 +184,8 @@ export async function startSacnPackagesProcess(manualScanPath?: string): Promise
 }
 
 /**
- * 获取 appid 所属主体信息
+ * 获取小程序信息：优先本地包内 app-config.json，失败再走远程接口（静默）
  * */
-async function getWxAppInfo(appid: string): Promise<Partial<PackageInfoResult>> {
-  return WxAppInfoUtils.getWxAppInfo(appid);
+async function getWxAppInfo(appid: string, packagePath?: string): Promise<Partial<PackageInfoResult>> {
+  return WxAppInfoUtils.getWxAppInfo(appid, { packagePath, silent: true });
 }
