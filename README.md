@@ -75,7 +75,7 @@ wedecode ui
 
 - **不再卡死**：补上缺失的 `wx.version`，修复部分包在云开发 SDK 版本检查里无限循环、疯狂刷「获取到未知属性」的问题。未知属性日志默认静默，排查时用 `WEDECODE_DEBUG=true` 打开。
 - **小程序名称正常显示**：第三方名称接口失效后，改为从主包 `app-config.json` 离线读取名称，不依赖网络。
-- 选包列表升级为全屏 TUI：加载中按方向键不再闪屏，支持 ↑/↓ 或 j/k 移动、PgUp/PgDn 翻页、Home/End 首尾、Enter 选择、q 退出
+- 选包界面重做为全屏 TUI：↑/↓ 选择、←/→ 翻页（Mac 无 PgUp/PgDn 也能用）、/ 实时搜索名字/APPID/路径、APPID 列 + 底部路径详情、Enter 开始、q 退出
 - 修改时间显示完整年份（YYYY-MM-DD HH:mm）
 - 扫描列表按 appid 去重只保留最新版本；小程序名称默认纯本地解析
 - Web UI 重做成暖色复古终端风，新增 Banner、Logo 和 CLI 演示图

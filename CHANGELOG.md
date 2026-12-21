@@ -2,6 +2,17 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.7] - 2026-12-22
+
+### Changed
+
+- 选包 TUI 交互重做：←/→（或 h/l）翻页，Mac 键盘无需 PgUp/PgDn；↑/↓ 循环选择。
+- 新增 / 实时搜索：按名称、APPID 或路径过滤，Enter 保留筛选、Esc 清除。
+- 新增 APPID 列与底部路径详情，顶部右侧显示总数与页码，选中行高亮更清晰。
+- 继续兼容 PgUp/PgDn、Home/End、g/G 等按键。
+
+[0.11.7]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.7
+
 ## [0.11.6] - 2026-12-22
 
 ### Fixed

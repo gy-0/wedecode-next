@@ -155,22 +155,28 @@ export async function startSacnPackagesProcess(manualScanPath?: string): Promise
       value: "updateDate"
     },
     {
-      name: "描述",
-      value: "description"
+      name: "APPID",
+      value: "appId"
     },
   ]
   const buildRow = async ({ item, statInfo }: { item: SacnPackagesPathItem; statInfo: fs.Stats }) => {
     const dateString = formatMtime(new Date(statInfo.mtime))
-    if (!item.isAppId) return {
-      appName: item.appId,
+    const baseFields = {
+      appId: item.appId,
       updateDate: dateString,
-      description: item.storagePath
+      storagePath: item.storagePath,
+      mainPackagePath: item.mainPackagePath || '',
+    }
+    if (!item.isAppId) return {
+      ...baseFields,
+      appName: item.appId,
+      description: item.storagePath,
     }
     const appId = item.appId
     const { nickname, description } = await getWxAppInfo(appId, item.mainPackagePath);
     return {
+      ...baseFields,
       appName: nickname || appId,
-      updateDate: dateString,
       description: description || '',
     };
   }
