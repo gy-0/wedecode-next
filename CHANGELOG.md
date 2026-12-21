@@ -2,6 +2,15 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.3] - 2026-12-22
+
+### Changed
+
+- **Web UI 重做样式**：从紫蓝渐变模板改为暖色复古终端风格（奶油纸底、粗描边硬阴影、终端日志窗），标题统一为 `wedecode`。
+- 新增 README Banner、Logo、CLI 终端演示图，并把界面预览改为 CLI 在前、Web UI 在后。
+
+[0.11.3]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.3
+
 ## [0.11.2] - 2026-12-22
 
 ### Fixed
