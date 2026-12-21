@@ -2,6 +2,16 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.5] - 2026-12-22
+
+### Changed
+
+- 选包列表升级为全屏 TUI：使用备用屏幕、整帧一次写入，加载阶段就进入 raw mode 并忽略方向键，解决按方向键闪屏；支持 ↑/↓ 或 j/k 移动、PgUp/PgDn 翻页、Home/End 首尾、Enter 选择、q/Esc/Ctrl+C 退出，自适应终端窗口大小与中文宽度。
+- 扫描列表的修改时间显示完整年份（YYYY-MM-DD HH:mm）。
+- 同步更新 CLI 演示图。
+
+[0.11.5]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.5
+
 ## [0.11.4] - 2026-12-22
 
 ### Changed

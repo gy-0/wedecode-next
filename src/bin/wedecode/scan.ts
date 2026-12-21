@@ -9,6 +9,8 @@ import { AppMainPackageNames, globPathList, YesOrNoEnum } from "@/bin/wedecode/e
 import { findWxAppIdForPath, findWxAppIdPath, getPathSplitList, stopCommander } from "@/bin/wedecode/common";
 import { looksLikeMainPackage } from "@/utils/wxapkg-peek";
 import fs from "node:fs";
+import process from "node:process";
+import { runScanTui } from "@/bin/wedecode/scan-tui";
 
 /**
  * 判断是否是个可能扫描大量文件系统的路径
@@ -120,6 +122,11 @@ async function sacnPackages(manualScanPath: string = ''): Promise<SacnPackagesPa
   return foundPackageList
 }
 
+function formatMtime(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 /**
  * 开始进行扫描小程序包流程
  * */
@@ -152,38 +159,41 @@ export async function startSacnPackagesProcess(manualScanPath?: string): Promise
       value: "description"
     },
   ]
-  const rowsPromiseList = sortedPackageList
-    .map(async ({ item, statInfo }) => {
-      const date = new Date(statInfo.mtime)
-      const dateString = `${date.getMonth() + 1}/${date.getDate()} ${date.toLocaleTimeString()}`
-      if (!item.isAppId) return {
-        appName: item.appId,
-        updateDate: dateString,
-        description: item.storagePath
-      }
-      const appId = item.appId
-      const { nickname, description } = await getWxAppInfo(appId, item.mainPackagePath);
-      return {
-        appName: nickname || appId,
-        updateDate: dateString,
-        description: description || '',
-      };
+  const buildRow = async ({ item, statInfo }: { item: SacnPackagesPathItem; statInfo: fs.Stats }) => {
+    const dateString = formatMtime(new Date(statInfo.mtime))
+    if (!item.isAppId) return {
+      appName: item.appId,
+      updateDate: dateString,
+      description: item.storagePath
+    }
+    const appId = item.appId
+    const { nickname, description } = await getWxAppInfo(appId, item.mainPackagePath);
+    return {
+      appName: nickname || appId,
+      updateDate: dateString,
+      description: description || '',
+    };
+  }
+
+  let selectedIndex = -1
+  if (process.stdout.isTTY && process.stdin.isTTY) {
+    // 全屏 TUI：加载阶段和表格共用 alt screen，方向键在加载阶段被忽略，避免闪屏
+    selectedIndex = await runScanTui(columns, async () => {
+      return Promise.all(sortedPackageList.map(buildRow))
     })
-  if (rowsPromiseList.length) {
-    console.log(' 获取小程序信息中...')
+    if (selectedIndex < 0) stopCommander()
+  } else {
+    if (sortedPackageList.length) console.log(' 获取小程序信息中...')
+    const rows = await Promise.all(sortedPackageList.map(buildRow))
+    if (sortedPackageList.length) {
+      clearScreen()
+      console.log('$ 选择一个包进行编译: ')
+    }
+    const result = await prompts.showScanPackTable({ columns, rows })
+    selectedIndex = rows.findIndex(item => item.appName === result.packInfo?.appName)
   }
-  const rows = await Promise.all(rowsPromiseList)
-  if (rowsPromiseList.length) {
-    clearScreen()
-    console.log('$ 选择一个包进行编译: ')
-  }
-  const result = await prompts.showScanPackTable({
-    columns,
-    rows
-  })
-  const foundIndex = rows
-    .findIndex(item => item.appName === result.packInfo?.appName)
-  const packInfo = { ...rows[foundIndex], ...sortedPackageList[foundIndex].item }
+  if (selectedIndex < 0 || !sortedPackageList[selectedIndex]) stopCommander()
+  const packInfo = { ...(await buildRow(sortedPackageList[selectedIndex])), ...sortedPackageList[selectedIndex].item }
   console.log(`$ 选择了 ${packInfo.appName}( ${packInfo.appId} )`)
 
   return packInfo
