@@ -41,7 +41,8 @@ async function setInputAndOutputPath(config: Record<any, any>, opt: {
       const {outputPath} = await prompts.questionOutputPath()
       outputSubName = outputPath || outputSubName
     }
-    config.outputPath = path.resolve((packInfo?.storagePath || './'), StreamPathDefaultEnum.publicOutputPath, outputSubName)
+    // 默认输出到当前目录下的 OUTPUT/<名称>，不再写进微信缓存目录里
+    config.outputPath = path.resolve(process.cwd(), StreamPathDefaultEnum.publicOutputPath, outputSubName)
   }
 }
 

@@ -2,6 +2,14 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.9] - 2026-12-22
+
+### Changed
+
+- 交互式扫描选包后的默认输出目录改为当前目录下的 OUTPUT/<小程序名>，不再写进微信容器的缓存目录；仍然可以用 -o 指定输出位置。
+
+[0.11.9]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.9
+
 ## [0.11.8] - 2026-12-22
 
 ### Changed

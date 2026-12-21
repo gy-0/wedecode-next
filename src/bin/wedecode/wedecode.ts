@@ -21,7 +21,7 @@ program
   .usage("<command> [options]")
   .description('\u25B6 wxapkg 反编译工具（持续维护版）')
   .version(pkg.version)
-  .option("-o, --out <out-path>", '输出目录（默认：主包目录下的 OUTPUT）')
+  .option("-o, --out <out-path>", '输出目录（默认：当前目录下的 OUTPUT/<名称>）')
   .option("--open-dir", '编译结束后打开输出目录')
   .option("--clear", '编译前清空旧产物')
   .option("--px", 'CSS 使用 px 单位（默认 rpx）')
