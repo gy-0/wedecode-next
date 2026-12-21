@@ -2,6 +2,19 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.2] - 2026-12-22
+
+### Fixed
+
+- **`createElement` called on an object that is not a valid instance of Document**（上游 [#71](https://github.com/biggerstar/wedecode/issues/71)）：把 jsdom `Document` 原型上的方法绑定到实例后再放进 vm2 沙箱。部分包会把 `document.createElement` 取出来单独调用（`const ce = document.createElement; ce('div')`），之前会因 `this` 丢失触发 jsdom 校验错误。
+
+### Added
+
+- 回归测试 `test/regression.mjs`：覆盖 CLI 版本、合成 wxapkg 主包/分包识别、从 `app-config.json` 解析名称、空包跳过与嵌套子目录分包解包。
+- GitHub Actions CI（`.github/workflows/ci.yml`）：push / PR 自动构建并运行回归测试。
+
+[0.11.2]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.2
+
 ## [0.11.1] - 2026-12-22
 
 ### Fixed
