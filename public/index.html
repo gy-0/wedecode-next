@@ -3,476 +3,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wedecode Next - 微信小程序反编译工具</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <title>wedecode - 微信小程序反编译工具</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #333;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            padding: 40px;
-            max-width: 1000px;
-            width: 100%;
-            text-align: center;
-        }
-
-        .header {
-            margin-bottom: 40px;
-        }
-
-        .logo {
-            font-size: 2.5em;
-            font-weight: bold;
-            color: #667eea;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            font-size: 1.2em;
-            color: #666;
-            margin-bottom: 30px;
-        }
-
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-
-        .upload-section {
-            text-align: center;
-        }
-
-        .upload-area {
-            border: 3px dashed #667eea;
-            border-radius: 15px;
-            padding: 40px 20px;
-            margin-bottom: 20px;
-            background: #f8f9ff;
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-
-        .upload-area:hover {
-            border-color: #764ba2;
-            background: #f0f2ff;
-        }
-
-        .upload-area.dragover {
-            border-color: #764ba2;
-            background: #e8ebff;
-            transform: scale(1.02);
-        }
-
-        .upload-icon {
-            font-size: 3em;
-            color: #667eea;
-            margin-bottom: 15px;
-        }
-
-        .upload-text {
-            font-size: 1.1em;
-            color: #333;
-            margin-bottom: 8px;
-        }
-
-        .upload-hint {
-            color: #666;
-            font-size: 0.9em;
-        }
-
-        .file-input {
-            display: none;
-        }
-
-        .config-section {
-            text-align: left;
-        }
-
-        .config-title {
-            font-size: 1.3em;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .config-group {
-            margin-bottom: 20px;
-        }
-
-        .config-label {
-            display: block;
-            font-weight: 600;
-            color: #555;
-            margin-bottom: 8px;
-        }
-
-        .config-input {
-            width: 100%;
-            padding: 10px;
-            border: 2px solid #e1e5e9;
-            border-radius: 8px;
-            font-size: 0.9em;
-            transition: border-color 0.3s ease;
-        }
-
-        .config-input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .config-checkbox {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .config-checkbox input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: #667eea;
-        }
-
-        .config-checkbox label {
-            font-size: 0.9em;
-            color: #555;
-            cursor: pointer;
-        }
-
-        .config-description {
-            font-size: 0.8em;
-            color: #888;
-            margin-top: 5px;
-            margin-left: 28px;
-            line-height: 1.4;
-        }
-
-        .buttons {
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-            margin-bottom: 30px;
-        }
-
-        .btn {
-            padding: 15px 30px;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.1em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
-        }
-
-        .btn-secondary {
-            background: #f8f9fa;
-            color: #333;
-            border: 2px solid #dee2e6;
-        }
-
-        .btn-secondary:hover {
-            background: #e9ecef;
-            transform: translateY(-2px);
-        }
-
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
-        .status {
-            margin: 20px 0;
-            padding: 15px;
-            border-radius: 10px;
-            font-weight: 600;
-        }
-
-        .status.processing {
-            background: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffeaa7;
-        }
-
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .progress-container {
-            margin: 20px 0;
-            padding: 20px;
-            background: #f8f9ff;
-            border-radius: 10px;
-            border: 1px solid #e0e6ff;
-        }
-
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            font-weight: 600;
-            color: #333;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 8px;
-            background: #e0e6ff;
-            border-radius: 4px;
-            overflow: hidden;
-            margin-bottom: 10px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 4px;
-            transition: width 0.3s ease;
-            width: 0%;
-        }
-
-        .progress-details {
-            font-size: 0.9em;
-            color: #666;
-            text-align: left;
-        }
-
-        .log-container {
-            background: #1e1e1e;
-            border-radius: 10px;
-            margin-top: 20px;
-            max-height: 500px;
-            text-align: left;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .log-header {
-            color: #fff;
-            font-weight: bold;
-            padding: 20px 20px 15px 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-bottom: 1px solid #333;
-            background: #1e1e1e;
-            border-radius: 10px 10px 0 0;
-            flex-shrink: 0;
-        }
-
-        .log-content {
-            font-family: 'Courier New', monospace;
-            font-size: 0.9em;
-            line-height: 1.4;
-            color: #d4d4d4;
-            white-space: pre-wrap;
-            word-break: break-all;
-            padding: 0 20px 20px 20px;
-            overflow-y: auto;
-            flex: 1;
-        }
-
-        .log-line {
-            margin-bottom: 5px;
-            padding: 2px 0;
-        }
-
-        .log-line.info {
-            color: #ffffff;
-        }
-
-        .log-line.success {
-            color: #ffffff;
-        }
-
-        .log-line.warning {
-            color: #ffb74d;
-        }
-
-        .log-line.error {
-            color: #e57373;
-        }
-
-        .log-line.debug {
-            color: #9e9e9e;
-        }
-
-        .footer {
-            margin-top: 30px;
-            color: #666;
-            font-size: 0.9em;
-        }
-
-        /* 模态框样式 */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-        }
-
-        .modal-content {
-            background-color: #fff;
-            margin: 3% auto;
-            padding: 0;
-            border-radius: 15px;
-            width: 90%;
-            max-width: 800px;
-            max-height: 90vh;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .modal-header {
-            padding: 20px;
-            border-bottom: 1px solid #eee;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border-radius: 15px 15px 0 0;
-        }
-
-        .modal-title {
-            font-size: 1.2em;
-            font-weight: 600;
-        }
-
-        .modal-actions {
-            display: flex;
-            align-items: center;
-        }
-
-        .close {
-            color: white;
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-            line-height: 1;
-        }
-
-        .close:hover {
-            opacity: 0.7;
-        }
-
-        .modal-body {
-            padding: 20px;
-            flex: 1;
-            overflow-y: auto;
-        }
-
-        .full-log-content {
-            background: #1e1e1e;
-            color: #d4d4d4;
-            padding: 15px;
-            border-radius: 8px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.9em;
-            line-height: 1.4;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            max-height: 600px;
-            overflow-y: auto;
-            border: 1px solid #333;
-        }
-
-        @media (max-width: 768px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-            
-            .container {
-                padding: 20px;
-            }
-            
-            .buttons {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .modal-content {
-                width: 95%;
-                margin: 10% auto;
-            }
-        }
-    </style>
+        :root {
+            --bg: #f6f8fa; --panel: #ffffff; --text: #1f2328; --muted: #656d76;
+            --border: #d0d7de; --border-strong: #afb8c1; --accent: #0969da;
+            --ok: #1a7f37; --err: #cf222e; --warn: #9a6700;
+            --term-bg: #0d1117; --term-text: #c9d1d9;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+            --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; padding: 32px 20px 48px; }
+        i.fas { display: none !important; }
+        .container { max-width: 1000px; margin: 0 auto; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 26px 32px 22px; }
+        .header { display: flex; align-items: baseline; gap: 12px; padding-bottom: 14px; margin-bottom: 22px; border-bottom: 1px solid var(--border); text-align: left; }
+        .logo { font-family: var(--mono); font-size: 26px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
+        .subtitle { font-size: 13px; color: var(--muted); margin: 0; }
+        .main-content { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 26px; margin-bottom: 18px; text-align: left; }
+        .upload-area { border: 1.5px dashed var(--border-strong); border-radius: 6px; padding: 34px 18px; background: #fbfcfd; cursor: pointer; transition: border-color .15s, background .15s; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+        .upload-area:hover, .upload-area.dragover { border-color: var(--accent); background: #f3f8ff; }
+        .upload-icon { display: none; }
+        .upload-text { font-size: 14px; font-weight: 600; color: var(--text); text-align: center; }
+        .upload-hint { font-size: 12px; color: var(--muted); text-align: center; }
+        .file-input { display: none; }
+        .config-section { border-left: 1px solid var(--border); padding-left: 22px; text-align: left; }
+        .config-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+        .config-group { margin-bottom: 16px; }
+        .config-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+        .config-input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: var(--mono); color: var(--text); background: #fff; outline: none; }
+        .config-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(9, 105, 218, .15); }
+        .config-checkbox { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); margin-bottom: 8px; }
+        .config-checkbox input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--text); margin: 0; }
+        .config-checkbox label { cursor: pointer; }
+        .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; font-size: 13px; font-weight: 600; font-family: var(--sans); border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; transition: background .12s, border-color .12s, opacity .12s; }
+        .btn:hover:not(:disabled) { background: #f3f4f6; border-color: var(--border-strong); }
+        .btn-primary { background: var(--text); border-color: var(--text); color: #fff; }
+        .btn-primary:hover:not(:disabled) { background: #32383f; border-color: #32383f; }
+        .btn:disabled { opacity: .45; cursor: not-allowed; }
+        .status { padding: 10px 12px; border-radius: 6px; font-size: 13px; margin-top: 12px; border: 1px solid var(--border); background: #f6f8fa; text-align: left; }
+        .status.success { border-color: #b6e3c2; background: #e9f7ee; color: #116329; }
+        .status.error { border-color: #f5b8b8; background: #fff0f0; color: #a40e26; }
+        .status.info { border-color: #b6d7f8; background: #f0f7ff; color: #0550ae; }
+        .status.warning { border-color: #f0d38a; background: #fff8e5; color: #7a4d00; }
+        .hidden { display: none !important; }
+        .progress-container { margin-top: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 12px; background: #fbfcfd; }
+        .progress-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 7px; font-family: var(--mono); }
+        .progress-bar { height: 6px; background: #eaeef2; border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+        .progress-details { margin-top: 7px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+        .log-container { margin-top: 18px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--term-bg); text-align: left; }
+        .log-header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #161b22; color: #8b949e; font-family: var(--mono); font-size: 12px; border-bottom: 1px solid #30363d; }
+        .log-header .btn { padding: 3px 9px !important; font-size: 11px !important; margin-left: auto; background: #21262d; border-color: #30363d; color: #c9d1d9; }
+        .log-header .btn:hover:not(:disabled) { background: #30363d; border-color: #8b949e; }
+        .log-content { height: 220px; overflow-y: auto; padding: 12px; font-family: var(--mono); font-size: 12px; line-height: 1.65; color: var(--term-text); white-space: pre-wrap; word-break: break-all; text-align: left; }
+        .log-line { margin: 0; }
+        .log-line.info { color: #c9d1d9; }
+        .log-line.success { color: #3fb950; }
+        .log-line.error { color: #f85149; }
+        .log-line.warning { color: #d29922; }
+        .log-line.debug { color: #8b949e; }
+        .footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: left; line-height: 1.7; }
+        .footer p { margin: 0; }
+        .modal { display: none; position: fixed; z-index: 1000; inset: 0; background: rgba(31, 35, 40, .45); overflow-y: auto; }
+        .modal-content { background: #fff; margin: 6vh auto; border: 1px solid var(--border); border-radius: 8px; width: 90%; max-width: 760px; max-height: 86vh; display: flex; flex-direction: column; }
+        .modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #f6f8fa; border-radius: 8px 8px 0 0; color: var(--text); }
+        .modal-title { font-size: 14px; font-weight: 600; }
+        .modal-actions { display: flex; align-items: center; gap: 8px; }
+        .close { color: var(--muted); font-size: 22px; font-weight: 400; cursor: pointer; line-height: 1; }
+        .close:hover { color: var(--text); }
+        .modal-body { padding: 16px 18px; flex: 1; overflow-y: auto; }
+        .full-log-content { background: var(--term-bg); color: var(--term-text); border-radius: 6px; padding: 12px; font-family: var(--mono); font-size: 12px; line-height: 1.65; white-space: pre-wrap; word-break: break-all; max-height: 60vh; overflow-y: auto; }
+        .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--text); border-radius: 50%; animation: spin .8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #folderPath { width: 100%; padding: 8px 10px; border: 1px solid var(--border) !important; border-radius: 6px; font-size: 13px; font-family: var(--mono); color: var(--text); background: #fff; outline: none; }
+        #folderPath:focus { border-color: var(--accent) !important; }
+        @media (max-width: 760px) {
+            body { padding: 14px 10px 28px; }
+            .container { padding: 18px 16px; }
+            .main-content { grid-template-columns: 1fr; }
+            .config-section { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 16px; }
+            .header { flex-direction: column; gap: 4px; align-items: flex-start; }
+        }
+</style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <div class="logo">
-                <i class="fas fa-code"></i> Wedecode Next
+                <i class="fas fa-code"></i> wedecode
             </div>
-            <div class="subtitle">微信小程序反编译工具</div>
+            <div class="subtitle">微信小程序 wxapkg 反编译工具 · 持续维护版</div>
         </div>
 
         <div class="main-content">
@@ -566,10 +188,8 @@
         </div>
 
         <div class="footer">
-            <p>支持微信小程序和小游戏反编译 | 完美还原源代码结构</p>
-            <p style="margin-top: 10px; font-size: 0.8em;">
-                支持功能：JS/WXML/WXSS/WXS/JSON 代码还原 | 分包代码还原 | 媒体资源还原
-            </p>
+            <p>微信小程序 / 小游戏 wxapkg 反编译 · JS / WXML / WXSS / WXS / JSON · 分包与插件还原</p>
+            
         </div>
     </div>
 

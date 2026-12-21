@@ -1,17 +1,15 @@
-<div align="center">
+<p align="center">
+  <img src="assets/banner.svg" alt="wedecode — 微信小程序 wxapkg 反编译工具" width="100%">
+</p>
 
-# wedecode
+<p align="center">
+  <a href="https://github.com/gy-0/wedecode-next/releases"><img src="https://img.shields.io/github/v/release/gy-0/wedecode-next?label=release&color=2f81f7" alt="GitHub Release"></a>
+  <a href="https://github.com/gy-0/wedecode-next/actions/workflows/ci.yml"><img src="https://github.com/gy-0/wedecode-next/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg" alt="Platform">
+</p>
 
-**微信小程序 `wxapkg` 反编译工具 · 持续维护版**
-
-原版停更后继续修 bug、跟进新版微信。命令名和参数完全兼容。
-
-[![GitHub Release](https://img.shields.io/github/v/release/gy-0/wedecode-next?label=release&color=2f81f7)](https://github.com/gy-0/wedecode-next/releases)
-[![CI](https://github.com/gy-0/wedecode-next/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gy-0/wedecode-next/actions/workflows/ci.yml)
-[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)
-
-</div>
+<p align="center"><b>微信小程序 <code>wxapkg</code> 反编译工具 · 持续维护版</b><br/>原版停更后继续修 bug、跟进新版微信，命令名和参数完全兼容。</p>
 
 ---
 
@@ -60,6 +58,10 @@ wedecode ui
 | `--unpack-only` | 只解包，不反编译 |
 | `--wxid <wxid>` | 手动指定小程序 appid（用于解密 / 获取信息） |
 | `ui` | 启动本地 Web UI |
+
+## 界面预览
+
+<p align="center"><img src="assets/webui.png" alt="Web UI 界面预览" width="480"></p>
 
 ## 为什么用这个版本
 
