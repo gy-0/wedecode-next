@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="wedecode — 微信小程序 wxapkg 反编译工具" width="100%">
+  <img src="assets/banner.svg?v=4fa1376" alt="wedecode — 微信小程序 wxapkg 反编译工具" width="100%">
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@ wedecode ui
 
 ## 界面预览
 
-<p align="center"><img src="assets/webui.png" alt="Web UI 界面预览" width="480"></p>
+<p align="center"><img src="assets/webui.png?v=c91a08e" alt="Web UI 界面预览" width="480"></p>
 
 ## 为什么用这个版本
 
