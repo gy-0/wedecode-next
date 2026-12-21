@@ -269,3 +269,19 @@ export function isWxAppid(str: string) {
   str = str.trim()
   return str.length >= 16 && str.length <= 18 && reg.test(str)
 }
+
+/**
+ * 从任意路径/文件名中提取 wxid( appid )
+ * 优先匹配完整路径段，其次匹配带前后缀的文件/目录名（如 wxf75cfcbb5412db15_850、wx..._v2）
+ * */
+export function extractWxidFromPathString(filePath: string): string | null {
+  const parts = (filePath || '').split(/[\\/]+/).filter(Boolean).reverse();
+  for (const part of parts) {
+    if (isWxAppid(part)) return part.trim();
+  }
+  for (const part of parts) {
+    const matched = part.match(/wx[0-9a-f]{14,16}/i);
+    if (matched) return matched[0];
+  }
+  return null;
+}

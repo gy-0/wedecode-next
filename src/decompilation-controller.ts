@@ -90,6 +90,19 @@ class DecompilationController {
     if (isDirectory) {
       // 首先尝试查找 .wxapkg 文件
       let wxapkgPathList = glob.globSync(`${this.inputPath}/*.wxapkg`)
+
+      // 部分微信版本把分包放在主包目录的嵌套子目录里（issue #86）
+      // 递归补上嵌套目录中的分包/插件包，但跳过输出目录和其他小程序的主包
+      const nestedWxapkgList = glob.globSync(`${this.inputPath}/**/*.wxapkg`, {
+        ignore: ['**/OUTPUT/**', '**/node_modules/**', '**/.git/**']
+      }).filter((packPath: string) => {
+        if (wxapkgPathList.includes(packPath)) return false;
+        if (packPath.split(path.sep).includes('OUTPUT')) return false;
+        const baseName = path.basename(packPath);
+        if (AppMainPackageNames.includes(baseName)) return false;
+        return true;
+      });
+      wxapkgPathList = [...wxapkgPathList, ...nestedWxapkgList]
       
       // 如果没有找到 .wxapkg 文件，则处理目录中的所有文件
       if (wxapkgPathList.length === 0) {
@@ -106,7 +119,17 @@ class DecompilationController {
         return 0;
       });
       for (const packPath of wxapkgPathList) {   // 目录( 多包 )
-        await this.singlePackMode(packPath, this.outputPath)
+        try {
+          if (!fs.statSync(packPath).isFile() || fs.statSync(packPath).size < 18) {
+            printLog(`
+ ⚠️ 跳过空/无效的包: ${colors.yellow(path.basename(packPath))}`, { isStart: true })
+            continue
+          }
+          await this.singlePackMode(packPath, this.outputPath)
+        } catch (e) {
+          printLog(`
+ ❌ 处理包失败，已跳过: ${colors.red(path.basename(packPath))} (${e.message})`, { isStart: true })
+        }
       }
     } else {  // 文件 ( 单包 )
       await this.singlePackMode(this.inputPath, this.outputPath)

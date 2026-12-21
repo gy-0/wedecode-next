@@ -9,12 +9,26 @@ const debugUnknownProps =
   process.env.WEDECODE_DEBUG === "true" || process.env.DEV === "true";
 
 const systemInfo = {
-  windowWidth: 375,
-  windowHeight: 600,
-  pixelRatio: 2,
-  language: "en",
-  version: "1.9.90",
+  brand: "devtools",
+  model: "iPhone 6",
+  system: "iOS 10.0.1",
   platform: "ios",
+  pixelRatio: 2,
+  screenWidth: 375,
+  screenHeight: 667,
+  windowWidth: 375,
+  windowHeight: 667,
+  statusBarHeight: 20,
+  language: "zh_CN",
+  version: "8.0.0",
+  fontSizeSetting: 16,
+  SDKVersion: "3.8.11",
+  benchmarkLevel: 1,
+  deviceOrientation: "portrait",
+  theme: "light",
+  host: { env: "WeChat" },
+  enableDebug: false,
+  safeArea: { left: 0, right: 375, top: 20, bottom: 667, width: 375, height: 647 },
 };
 
 /**
@@ -130,7 +144,9 @@ const WX_API = {
   setStorageSync: function () {},
   getStorage: function () {},
   setStorage: function () {},
-  getSystemInfo() {
+  getSystemInfo(options?: any) {
+    if (options && typeof options.success === "function") options.success(systemInfo);
+    if (options && typeof options.complete === "function") options.complete(systemInfo);
     return systemInfo;
   },
   getSystemInfoSync() {

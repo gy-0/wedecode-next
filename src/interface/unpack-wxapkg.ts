@@ -1,7 +1,7 @@
 import colors from "picocolors";
 import process from "node:process";
 import fs from "node:fs";
-import {findCommonRoot, getPathResolveInfo, isWxAppid, printLog} from "@/utils/common";
+import {extractWxidFromPathString, findCommonRoot, getPathResolveInfo, isWxAppid, printLog} from "@/utils/common";
 import {readLocalFile, saveLocalFile} from "@/utils/fs-process";
 import {MiniAppType, MiniPackType, UnPackInfo} from "@/typings";
 import path from "node:path";
@@ -59,14 +59,7 @@ export class UnpackWxapkg {
    * 从路径中提取 wxid
    */
   private static extractWxid(filePath: string): string | null {
-    const normalizedPath = path.normalize(filePath);
-    const parts = normalizedPath.split(path.sep);
-    for (const part of parts) {
-      if (isWxAppid(part)) {
-        return part;
-      }
-    }
-    return null;
+    return extractWxidFromPathString(filePath);
   }
 
   /**
@@ -75,6 +68,9 @@ export class UnpackWxapkg {
    * */
   public static async unpackWxapkg(inputPath: string, outputPath: string, externalWxid?: string | null): Promise<UnPackInfo> {
     let __APP_BUF__ = fs.readFileSync(inputPath)
+    if (!__APP_BUF__ || __APP_BUF__.length < 18) {
+      throw new Error(`无效的 wxapkg 文件（文件为空或过短）: ${inputPath}`)
+    }
 
     // 检测是否需要解密
     if (needsDecryption(__APP_BUF__)) {

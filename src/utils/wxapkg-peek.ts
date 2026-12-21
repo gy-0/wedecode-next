@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { decryptWxapkg, needsDecryption } from "@/utils/decrypt-wxapkg";
-import { isWxAppid } from "@/utils/common";
+import { extractWxidFromPathString } from "@/utils/common";
 
 export interface WxapkgFileEntry {
   path: string;
@@ -19,11 +19,7 @@ const MAX_FILE_COUNT = 200000;
  * 从路径中提取微信 appid（沿路径向上找最后一个 wx 开头的目录名）
  */
 export function extractWxidFromPath(filePath: string): string | null {
-  const parts = filePath.split(/[\\/]+/).reverse();
-  for (const part of parts) {
-    if (isWxAppid(part)) return part.trim();
-  }
-  return null;
+  return extractWxidFromPathString(filePath);
 }
 
 function parseFileList(__APP_BUF__: Buffer): WxapkgFileEntry[] | null {

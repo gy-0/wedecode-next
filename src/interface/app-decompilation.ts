@@ -301,8 +301,14 @@ export class AppDecompilation extends BaseDecompilation {
         if (name === 'global') return global
         return sandBox[name] || sandBox.window[name]
       })
-      pluginFunc.apply(sandBox.window, paramValueList)
-      Object.assign(sandBox.__wxAppCode__, global.__wxAppCode__)
+      try {
+        pluginFunc.apply(sandBox.window, paramValueList)
+        Object.assign(sandBox.__wxAppCode__, global.__wxAppCode__)
+      } catch (e) {
+        if (process.env.DEV === 'true' || process.env.WEDECODE_DEBUG === 'true') {
+          console.warn(`[wedecode] 插件 page json 注入失败(${pluginName}): ${e?.message}`)
+        }
+      }
     }
   }
 
@@ -359,7 +365,13 @@ export class AppDecompilation extends BaseDecompilation {
         return sandBox[name] || sandBox.window[name] || sandBox.window.document[name]
       })
       // console.log(pluginName, getParameterNames(pluginFunc));
-      pluginFunc.apply(sandBox.window, paramValueList)
+      try {
+        pluginFunc.apply(sandBox.window, paramValueList)
+      } catch (e) {
+        if (process.env.DEV === 'true' || process.env.WEDECODE_DEBUG === 'true') {
+          console.warn(`[wedecode] 插件 JS 反编译失败(${pluginName}): ${e?.message}`)
+        }
+      }
     }
   }
 
