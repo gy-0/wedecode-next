@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gy-0/wedecode-next/releases"><img src="https://img.shields.io/github/v/release/gy-0/wedecode-next?label=release&color=2f81f7" alt="GitHub Release"></a>
+  <a href="https://github.com/gy-0/wedecode-next/releases"><img src="https://img.shields.io/github/v/release/gy-0/wedecode-next?label=release&style=flat-square&color=ff7a1a" alt="GitHub Release"></a>
   <a href="https://github.com/gy-0/wedecode-next/actions/workflows/ci.yml"><img src="https://github.com/gy-0/wedecode-next/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg" alt="Platform">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-ffd447.svg" alt="Platform">
 </p>
 
-<p align="center"><b>微信小程序 <code>wxapkg</code> 反编译工具 · 持续维护版</b><br/>原版停更后继续修 bug、跟进新版微信，命令名和参数完全兼容。</p>
+<p align="center"><b>微信小程序 <code>wxapkg</code> 反编译工具 · 持续维护版</b><br/>原版停更后继续修 bug、跟进新版微信。<br/><b>把 wxapkg 丢进来，剩下的交给我。</b> 命令名和参数完全兼容。</p>
 
 ---
 

@@ -1,40 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300">
   <defs>
-    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.2" fill="#21262d"/>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.6" fill="#e7d6b8"/>
     </pattern>
   </defs>
-  <rect x="1" y="1" width="1278" height="298" rx="26" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
-  <rect x="1" y="1" width="1278" height="298" rx="26" fill="url(#grid)" opacity="0.55"/>
-  <g opacity="0.22" fill="#58a6ff">
-    <rect x="985" y="78" width="180" height="12" rx="6"/>
-    <rect x="1020" y="108" width="120" height="12" rx="6"/>
-    <rect x="960" y="138" width="205" height="12" rx="6"/>
-    <rect x="1010" y="168" width="130" height="12" rx="6"/>
-    <rect x="980" y="198" width="90" height="12" rx="6"/>
-  </g>
-  <g opacity="0.5" fill="#3fb950">
-    <rect x="900" y="108" width="70" height="12" rx="6"/>
-    <rect x="900" y="168" width="55" height="12" rx="6"/>
-  </g>
-  <g transform="translate(62,112)">
-    <rect x="0" y="0" width="84" height="84" rx="20" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+  <rect x="3" y="3" width="1274" height="294" rx="24" fill="#1c1b1a"/>
+  <rect x="0" y="0" width="1274" height="294" rx="24" fill="#fff7e8" stroke="#1c1b1a" stroke-width="6"/>
+  <rect x="0" y="0" width="1274" height="294" rx="24" fill="url(#dots)"/>
+  <!-- playful shapes -->
+  <circle cx="1150" cy="58" r="34" fill="#ffd447" stroke="#1c1b1a" stroke-width="5"/>
+  <path d="M874 52 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#0fa3a3" stroke="#1c1b1a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- logo mark -->
+  <g transform="translate(56,104)">
+    <rect x="6" y="6" width="84" height="84" rx="20" fill="#1c1b1a"/>
+    <rect x="0" y="0" width="84" height="84" rx="20" fill="#ff7a1a" stroke="#1c1b1a" stroke-width="4"/>
     <g transform="translate(14,12) scale(0.56)">
-      <path d="M70 24 L26 72 L70 120" fill="none" stroke="#58a6ff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M106 24 L150 72 L106 120" fill="none" stroke="#58a6ff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M102 14 L74 130" fill="none" stroke="#e6edf3" stroke-width="11" stroke-linecap="round"/>
+      <path d="M70 24 L26 72 L70 120" fill="none" stroke="#1c1b1a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M106 24 L150 72 L106 120" fill="none" stroke="#1c1b1a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M102 14 L74 130" fill="none" stroke="#fff7e8" stroke-width="12" stroke-linecap="round"/>
     </g>
-    <circle cx="75" cy="9" r="7" fill="#3fb950"/>
+    <circle cx="76" cy="8" r="11" fill="#ffd447" stroke="#1c1b1a" stroke-width="3"/>
   </g>
-  <text x="170" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="76" font-weight="700" fill="#ffffff" letter-spacing="-2">wedecode</text>
-  <text x="172" y="190" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Hiragino Sans GB', sans-serif" font-size="25" fill="#8b949e">微信小程序 wxapkg 反编译工具 · 持续维护版</text>
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#c9d1d9">
-    <rect x="172" y="214" width="176" height="32" rx="16" fill="#161b22" stroke="#30363d"/>
-    <text x="188" y="235">Windows · macOS · Linux</text>
-    <rect x="360" y="214" width="164" height="32" rx="16" fill="#161b22" stroke="#30363d"/>
-    <text x="376" y="235">CLI + Web UI</text>
-    <rect x="536" y="214" width="176" height="32" rx="16" fill="#161b22" stroke="#30363d"/>
-    <text x="552" y="235">drop-in 兼容 wedecode</text>
+  <!-- wordmark with offset shadow -->
+  <text x="177" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="78" font-weight="800" fill="#ff7a1a" letter-spacing="-2">wedecode</text>
+  <text x="172" y="147" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="78" font-weight="800" fill="#1c1b1a" letter-spacing="-2">wedecode</text>
+  <rect x="558" y="102" width="15" height="42" fill="#ff7a1a"/>
+  <!-- subtitle -->
+  <text x="174" y="190" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Hiragino Sans GB', sans-serif" font-size="24" font-weight="600" fill="#6b625b">微信小程序 wxapkg 反编译工具 · 持续维护版</text>
+  <!-- sticker pills -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#1c1b1a">
+    <rect x="176" y="219" width="228" height="34" rx="9" fill="#1c1b1a"/>
+    <rect x="172" y="215" width="228" height="34" rx="9" fill="#ffd447" stroke="#1c1b1a" stroke-width="3"/>
+    <text x="188" y="237">Windows · macOS · Linux</text>
+    <rect x="418" y="219" width="140" height="34" rx="9" fill="#1c1b1a"/>
+    <rect x="414" y="215" width="140" height="34" rx="9" fill="#bdebe8" stroke="#1c1b1a" stroke-width="3"/>
+    <text x="430" y="237">CLI + Web UI</text>
+    <rect x="574" y="219" width="208" height="34" rx="9" fill="#1c1b1a"/>
+    <rect x="570" y="215" width="208" height="34" rx="9" fill="#fffdf7" stroke="#1c1b1a" stroke-width="3"/>
+    <text x="586" y="237">命令还是 wedecode</text>
   </g>
-  <circle cx="1204" cy="236" r="5" fill="#3fb950"/>
+  <!-- terminal card -->
+  <g transform="rotate(-3 1070 148)">
+    <rect x="946" y="92" width="252" height="118" rx="14" fill="#1c1b1a"/>
+    <rect x="940" y="86" width="252" height="118" rx="14" fill="#171513" stroke="#1c1b1a" stroke-width="4"/>
+    <circle cx="962" cy="107" r="5" fill="#ff5f56"/>
+    <circle cx="978" cy="107" r="5" fill="#ffbd2e"/>
+    <circle cx="994" cy="107" r="5" fill="#27c93f"/>
+    <text x="960" y="145" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" font-weight="700" fill="#f1e9dc">$ wedecode</text>
+    <text x="960" y="175" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#7ee787">✓ decoded</text>
+  </g>
 </svg>
