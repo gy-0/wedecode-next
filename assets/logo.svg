@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <rect x="38" y="38" width="452" height="452" rx="108" fill="#1c1b1a"/>
   <rect x="24" y="24" width="452" height="452" rx="108" fill="#ff7a1a" stroke="#1c1b1a" stroke-width="16"/>
-  <g transform="translate(118,118) scale(3.3)">
-    <path d="M70 24 L26 72 L70 120" fill="none" stroke="#1c1b1a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M106 24 L150 72 L106 120" fill="none" stroke="#1c1b1a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M102 14 L74 130" fill="none" stroke="#fff7e8" stroke-width="12" stroke-linecap="round"/>
+  <g transform="translate(122,122) scale(3.2)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 24 L14 42 L30 60" stroke="#1c1b1a" stroke-width="7"/>
+    <path d="M54 24 L70 42 L54 60" stroke="#1c1b1a" stroke-width="7"/>
+    <path d="M46 18 L38 66" stroke="#fff7e8" stroke-width="6"/>
   </g>
-  <circle cx="418" cy="96" r="40" fill="#ffd447" stroke="#1c1b1a" stroke-width="14"/>
+  <circle cx="404" cy="108" r="34" fill="#ffd447" stroke="#1c1b1a" stroke-width="12"/>
 </svg>
