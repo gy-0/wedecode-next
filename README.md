@@ -16,19 +16,21 @@
 
 ## 安装（命令名不变）
 
+> npm 包暂时还没发布（账号 2FA 卡着）。现在直接从 GitHub Release 下载 tgz 安装，装完命令仍然是 `wedecode`：
+
 ```shell
-npm i -g wedecode-next
+npm i -g https://github.com/gy-0/wedecode-next/releases/latest/download/wedecode-next.tgz
 ```
 
-安装后直接使用 **`wedecode`** 命令，**不需要改脚本、不需要改习惯**。如果你之前全局装过旧版，它会直接覆盖 `wedecode` 命令；遇到冲突就先卸旧包再装：
+之前全局装过旧版的话会直接覆盖 `wedecode` 命令；遇到冲突先卸旧版：
 
 ```shell
 npm rm -g wedecode
-npm i -g wedecode-next
+npm i -g https://github.com/gy-0/wedecode-next/releases/latest/download/wedecode-next.tgz
 wedecode --version   # v0.11.2
 ```
 
-> 说明：原 npm 包名 `wedecode` 不可转移，所以 npm 包名是 `wedecode-next`；**装完后的命令仍然是 `wedecode`**（同时保留 `wedecode-next` 别名）。参数、输出结构与原版兼容。
+> npm 包名会是 `wedecode-next`，**装完后的命令是 `wedecode`**（同时保留 `wedecode-next` 别名），参数、输出结构与原版兼容。等 npm 能发布后，这里会换回 `npm i -g wedecode-next`。
 
 ## 最近更新（v0.11.2）
 
