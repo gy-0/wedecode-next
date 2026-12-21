@@ -2,6 +2,16 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.4] - 2026-12-22
+
+### Changed
+
+- 扫描列表按 appid 去重：同一小程序有多个历史版本时只显示最新版本（按主包目录修改时间）。
+- 小程序名称默认只从本地包读取，不再请求已失效的远程名称接口（需要时用 `WEDECODE_REMOTE_APPINFO=true` 开启）。
+- 优化 CLI 帮助文案，Web UI 底部增加 GitHub 仓库入口。
+
+[0.11.4]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.4
+
 ## [0.11.3] - 2026-12-22
 
 ### Changed

@@ -20,12 +20,12 @@ program
   .usage("<command> [options]")
   .description('\u25B6 wxapkg 反编译工具（持续维护版）')
   .version(pkg.version)
-  .option("-o, --out <out-path>", '指定编译输出地目录， 正常是主包目录')
-  .option("--open-dir", ' 结束编译后打开查看产物目录')
-  .option("--clear", '是否清空旧的产物')
-  .option("--px", '是否使用 px 像素单位解析 css， 默认使用的是 rpx 单位')
-  .option("--unpack-only", '是否只进行解包，不进行反编译')
-  .option("--wxid <wxid>", '指定微信小程序的 WXID，用于获取小程序信息')
+  .option("-o, --out <out-path>", '输出目录（默认：主包目录下的 OUTPUT）')
+  .option("--open-dir", '编译结束后打开输出目录')
+  .option("--clear", '编译前清空旧产物')
+  .option("--px", 'CSS 使用 px 单位（默认 rpx）')
+  .option("--unpack-only", '只解包，不反编译')
+  .option("--wxid <wxid>", '指定小程序 appid（用于解密 / 获取小程序信息）')
   .action(async (argMap: Record<any, any>, options: Record<any, any>) => {
     await sleep(200)
     const args = options.args || []
@@ -41,7 +41,7 @@ program
 // 添加 ui 子命令
 program
   .command('ui')
-  .description('启动 Web UI 界面')
+  .description('启动本地 Web UI')
   .option('-p, --port <port>', '指定服务器端口', '3000')
   .action(async (options) => {
     const port = parseInt(options.port);

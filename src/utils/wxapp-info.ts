@@ -1,4 +1,5 @@
 import axios from 'axios';
+import process from 'node:process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PackageInfoResult } from '@/typings';
@@ -64,7 +65,9 @@ export class WxAppInfoUtils {
     appid: string,
     options: WxAppInfoLookupOptions = {}
   ): Promise<Partial<PackageInfoResult>> {
-    const { silent = false, useRemote = true } = options;
+    // 远程名称接口已失效，默认只读本地包；需要时用 WEDECODE_REMOTE_APPINFO=true 显式开启
+    const { silent = false } = options;
+    const useRemote = options.useRemote ?? (process.env.WEDECODE_REMOTE_APPINFO === 'true');
 
     const localInfo = this.extractLocalAppInfo(appid, options);
     if (localInfo && localInfo.nickname) {

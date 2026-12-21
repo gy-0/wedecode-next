@@ -1,6 +1,6 @@
 {
   "name": "wedecode-next",
-  "version": "0.11.3",
+  "version": "0.11.4",
   "type": "module",
   "description": "微信小程序 wxapkg 反编译工具（wedecode 持续维护版）— 修复停更后的 issue、离线解析小程序名称、稳定还原源码",
   "bin": {

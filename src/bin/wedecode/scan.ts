@@ -113,7 +113,7 @@ async function sacnPackages(manualScanPath: string = ''): Promise<SacnPackagesPa
       
       \u25B6 随着微信版本更新, 新版本小程序路径可能和已知位置不一样, 如果出现问题请到 github 反馈
       \u25B6 提交时请带上您电脑中小程序的 '${colors.bold('微信官方的 wxapkg 包在硬盘中的存放路径')}' 和 '${colors.bold('微信版本号')}'
-      \u25B6 https://github.com/biggerstar/wedecode/issues
+      \u25B6 https://github.com/gy-0/wedecode-next/issues
       `)
     stopCommander()
   }
@@ -125,11 +125,17 @@ async function sacnPackages(manualScanPath: string = ''): Promise<SacnPackagesPa
  * */
 export async function startSacnPackagesProcess(manualScanPath?: string): Promise<ScanPackagesResultInfo> {
   const foundPackageList: SacnPackagesPathItem[] = await sacnPackages(manualScanPath)
-  const sortedPackageList = [...foundPackageList]
-    .map(item => ({
-      item,
-      statInfo: fs.statSync(item.storagePath)
-    }))
+  // 同一个 appid 可能缓存了多个历史版本，只保留最新的一份，避免列表里重复
+  const latestPackageMap = new Map<string, { item: SacnPackagesPathItem; statInfo: fs.Stats }>()
+  foundPackageList.forEach(item => {
+    const statInfo = fs.statSync(item.storagePath)
+    const key = item.isAppId ? `appid:${item.appId}` : `path:${item.path}`
+    const prev = latestPackageMap.get(key)
+    if (!prev || statInfo.mtimeMs > prev.statInfo.mtimeMs) {
+      latestPackageMap.set(key, { item, statInfo })
+    }
+  })
+  const sortedPackageList = [...latestPackageMap.values()]
     .sort((a, b) => b.statInfo.mtimeMs - a.statInfo.mtimeMs)
   // console.log(foundPackageList)
   const columns = [
