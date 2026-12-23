@@ -2,6 +2,15 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.12] - 2026-12-22
+
+### Fixed
+
+- 小程序名称解析更稳：过滤「跳转中…/首页/加载中」等无意义的页面标题，入口页没有品牌名时从所有页面标题里选出现次数最多的有效标题。
+- TUI 选包界面新增 r 重命名：给没有名称的包手动起名，按 appid 保存到 ~/.wedecode-names.json，下次启动直接显示。
+
+[0.11.12]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.12
+
 ## [0.11.11] - 2026-12-22
 
 ### Changed

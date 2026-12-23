@@ -89,25 +89,32 @@ export function readWxapkgFile(info: WxapkgInfo, entryPath: string): Buffer | nu
   return info.buf.subarray(entry.off, entry.off + entry.size);
 }
 
-const GENERIC_TITLES = new Set(["wechat", "weixin", "微信", "微信小程序", "小程序", "miniprogram"]);
+const GENERIC_TITLES = new Set([
+  "wechat", "weixin", "微信", "微信小程序", "小程序", "miniprogram",
+]);
+// 这些页面标题只是功能名，不能当小程序名用
+const LOW_VALUE_PAGE_TITLE = /^(首页|我的|设置|登录|授权|手机号|详情|列表|订单|购物车|分类|搜索|消息|客服|活动|优惠券|支付|地址|结算|欢迎页|加载中|跳转中|确认订单|选择地址|添加地址|个人信息|账号|绑定|开通|购买|立即|查看|暂无|网络异常|错误|提示)/;
 
 function normalizeTitle(title: any): string | null {
   if (typeof title !== "string") return null;
-  const value = title.trim();
+  const value = title.replace(/[.。…]+$/, "").trim();
   if (!value) return null;
   if (GENERIC_TITLES.has(value.toLowerCase())) return null;
+  if (LOW_VALUE_PAGE_TITLE.test(value)) return null;
   return value;
 }
 
 /**
  * 从 app-config.json 提取小程序展示名：
- * 优先 global.window.navigationBarTitleText，
- * 若为通用的 "WeChat"（很多包默认值），则取入口页面的 navigationBarTitleText
+ * 1. global.window.navigationBarTitleText
+ * 2. 入口页 navigationBarTitleText
+ * 3. 所有页面标题中出现次数最多的有效标题（部分包只有页面标题里有品牌名）
  */
 export function parseAppConfigTitle(appConfig: any): string | null {
   if (!appConfig || typeof appConfig !== "object") return null;
 
-  const globalTitle = normalizeTitle(appConfig.global?.window?.navigationBarTitleText);
+  const globalTitle = normalizeTitle(appConfig.global?.window?.navigationBarTitleText) ||
+    normalizeTitle(appConfig.window?.navigationBarTitleText);
   if (globalTitle) return globalTitle;
 
   const entryPagePath = typeof appConfig.entryPagePath === "string"
@@ -122,16 +129,22 @@ export function parseAppConfigTitle(appConfig: any): string | null {
     const title = normalizeTitle(pageConfig[key]?.window?.navigationBarTitleText);
     if (title) return title;
   }
-  // 兜底：页面列表中的第一个页面
-  const pages: any[] = Array.isArray(appConfig.pages) ? appConfig.pages : [];
-  for (const page of pages) {
-    const p = typeof page === "string" ? page.replace(/^\/+/, "") : "";
-    if (!p) continue;
-    const title = normalizeTitle(pageConfig[p + ".html"]?.window?.navigationBarTitleText) ||
-      normalizeTitle(pageConfig[p]?.window?.navigationBarTitleText);
-    if (title) return title;
+
+  const counts = new Map<string, number>();
+  for (const page of Object.values(pageConfig)) {
+    const title = normalizeTitle((page as any)?.window?.navigationBarTitleText);
+    if (!title) continue;
+    counts.set(title, (counts.get(title) || 0) + 1);
   }
-  return null;
+  let best: string | null = null;
+  let bestCount = 0;
+  for (const [title, count] of counts) {
+    if (count > bestCount || (count === bestCount && title.length > (best || "").length)) {
+      best = title;
+      bestCount = count;
+    }
+  }
+  return best;
 }
 
 /**

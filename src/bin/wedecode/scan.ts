@@ -11,6 +11,7 @@ import { looksLikeMainPackage } from "@/utils/wxapkg-peek";
 import fs from "node:fs";
 import process from "node:process";
 import { runScanTui } from "@/bin/wedecode/scan-tui";
+import { getAppAlias } from "@/bin/wedecode/app-names";
 
 /**
  * 判断是否是个可能扫描大量文件系统的路径
@@ -167,16 +168,17 @@ export async function startSacnPackagesProcess(manualScanPath?: string): Promise
       storagePath: item.storagePath,
       mainPackagePath: item.mainPackagePath || '',
     }
+    const alias = getAppAlias(item.appId)
     if (!item.isAppId) return {
       ...baseFields,
-      appName: item.appId,
+      appName: alias || item.appId,
       description: item.storagePath,
     }
     const appId = item.appId
     const { nickname, description } = await getWxAppInfo(appId, item.mainPackagePath);
     return {
       ...baseFields,
-      appName: nickname || appId,
+      appName: alias || nickname || appId,
       description: description || '',
     };
   }

@@ -1,4 +1,5 @@
 import process from "node:process";
+import { setAppAlias } from "@/bin/wedecode/app-names";
 
 export interface ScanTuiColumn {
   name: string;
@@ -69,6 +70,8 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
   let pointer = 0;
   let query = "";
   let searchMode = false;
+  let renameMode = false;
+  let renameInput = "";
   let ready = false;
   let finished = false;
   let resolveResult: (index: number) => void;
@@ -172,7 +175,10 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
       lines.push(muted("  没有匹配的小程序包"));
     }
 
-    if (searchMode) {
+    if (renameMode) {
+      const currentName = current ? String(current.row.appName || "") : "";
+      lines.push(accent("  重命名: ") + renameInput + accent("▌") + muted("   " + currentName + " → 新名称 · Enter 保存 · Esc 取消"));
+    } else if (searchMode) {
       lines.push(accent("  搜索: ") + query + accent("▌") + muted("   Enter 确认 · Esc 清除 · Backspace 删除"));
     } else if (query.trim()) {
       lines.push(gold("  筛选: " + query + " ") + muted(" 匹配 " + filtered.length + "/" + rows.length + " 个 · 按 / 修改 · Esc 清除"));
@@ -184,6 +190,7 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
       "  " + accent("↑/↓") + muted(" 选择   ") +
       accent("←/→") + muted(" 翻页   ") +
       accent("/") + muted(" 搜索   ") +
+      accent("r") + muted(" 重命名   ") +
       accent("Enter") + muted(" 开始反编译   ") +
       accent("q") + muted(" 退出")
     );
@@ -251,10 +258,50 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
     renderTable();
   };
 
+  const handleRenameInput = (s: string) => {
+    if (s === "\x03") return finish(-1);
+    if (s === "\r" || s === "\n") {
+      const name = renameInput.trim();
+      if (name && filtered.length) {
+        const row = filtered[pointer].row;
+        if (row.appId) setAppAlias(String(row.appId), name);
+        row.appName = name;
+      }
+      renameMode = false;
+      renameInput = "";
+      renderTable();
+      return;
+    }
+    if (s === "\x1b") {
+      renameMode = false;
+      renameInput = "";
+      renderTable();
+      return;
+    }
+    if (s === "\x7f" || s === "\b") {
+      renameInput = renameInput.slice(0, -1);
+      renderTable();
+      return;
+    }
+    if (s.startsWith("\x1b")) return;
+    let appended = "";
+    for (const ch of s) {
+      const code = ch.codePointAt(0);
+      if (code >= 32 && code !== 127) appended += ch;
+    }
+    if (!appended) return;
+    renameInput += appended;
+    renderTable();
+  };
+
   const onData = (chunk: Buffer) => {
     const s = chunk.toString("utf8");
     if (!ready) {
       if (s === "\x03") finish(-1);
+      return;
+    }
+    if (renameMode) {
+      handleRenameInput(s);
       return;
     }
     if (searchMode) {
@@ -281,6 +328,15 @@ export async function runScanTui(columns: ScanTuiColumn[], loadRows: () => Promi
       query = "";
       pointer = 0;
       renderTable();
+      return;
+    }
+    if (s === "r" || s === "R") {
+      applyFilter();
+      if (filtered.length) {
+        renameMode = true;
+        renameInput = "";
+        renderTable();
+      }
       return;
     }
     if (s.includes(ESC + "A") || s === "k") {
