@@ -2,6 +2,15 @@
 
 本项目版本遵循 [Semantic Versioning](https://semver.org/)，上游基线为 [biggerstar/wedecode](https://github.com/biggerstar/wedecode)。
 
+## [0.11.13] - 2026-12-25
+
+### Fixed
+
+- 扫描列表的「最近使用」时间改为取主包目录、主包 wxapkg 和微信 applet/local/<appid> 目录（含 launch.config）的最新修改时间；微信原地复用缓存包时，重新打开小程序也会排序到最前。
+- 小程序名称不再用页面标题频次兜底，避免把「重置支付密码」「选择礼物」等页面功能名误当成名称；入口页标题同样过滤功能性标题。没有可靠名称时显示 appid，可按 r 手动重命名并记住。
+
+[0.11.13]: https://github.com/gy-0/wedecode-next/releases/tag/v0.11.13
+
 ## [0.11.12] - 2026-12-22
 
 ### Fixed

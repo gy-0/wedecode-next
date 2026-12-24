@@ -18,17 +18,17 @@
     <text x="62" y="136" class="cjk" font-size="18" fill="#9b8d7e">▶ 自动扫描小程序包...</text>
 
     <text x="74" y="184" font-size="16" fill="#9b8d7e">名字</text>
-    <text x="360" y="184" font-size="16" fill="#9b8d7e">修改时间</text>
-    <text x="636" y="184" font-size="16" fill="#9b8d7e">描述</text>
+    <text x="360" y="184" font-size="16" fill="#9b8d7e">最近使用</text>
+    <text x="636" y="184" font-size="16" fill="#9b8d7e">APPID</text>
     <line x1="62" y1="198" x2="760" y2="198" stroke="#3d352e" stroke-width="1.5"/>
 
     <text x="74" y="232" fill="#f1e9dc">  demo-store</text>
     <text x="360" y="232" fill="#9b8d7e">2026-12-22 03:20</text>
-    <text x="636" y="232" fill="#9b8d7e">本地演示包</text>
+    <text x="636" y="232" fill="#9b8d7e">wx0000000000000001</text>
 
     <text x="74" y="268" fill="#ff7a1a">&gt; demo-utils</text>
     <text x="360" y="268" fill="#f1e9dc">2026-12-22 03:18</text>
-    <text x="636" y="268" fill="#f1e9dc">本地演示包</text>
+    <text x="636" y="268" fill="#f1e9dc">wx0000000000000002</text>
 
     <text x="36" y="330" fill="#ff7a1a">$</text><text x="62" y="330" fill="#f1e9dc">wedecode ./packages/demo-store --out ./output --clear</text>
     <text x="62" y="368" class="cjk" font-size="18" fill="#f1e9dc">▶ 解小程序压缩包 __APP__.wxapkg 成功! 文件总数: 130</text>

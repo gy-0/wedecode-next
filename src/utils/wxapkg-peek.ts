@@ -93,7 +93,7 @@ const GENERIC_TITLES = new Set([
   "wechat", "weixin", "微信", "微信小程序", "小程序", "miniprogram",
 ]);
 // 这些页面标题只是功能名，不能当小程序名用
-const LOW_VALUE_PAGE_TITLE = /^(首页|我的|设置|登录|授权|手机号|详情|列表|订单|购物车|分类|搜索|消息|客服|活动|优惠券|支付|地址|结算|欢迎页|加载中|跳转中|确认订单|选择地址|添加地址|个人信息|账号|绑定|开通|购买|立即|查看|暂无|网络异常|错误|提示)/;
+const LOW_VALUE_PAGE_TITLE = /^(首页|我的|设置|登录|授权|手机号|详情|列表|订单|购物车|分类|搜索|消息|客服|活动|优惠券|支付|地址|结算|欢迎页|加载中|跳转中|确认订单|选择地址|添加地址|个人信息|账号|绑定|开通|购买|立即|查看|暂无|网络异常|错误|提示|重置|选择|修改|找回|验证|填写|输入|提交|确认|取消|返回|前往|进入|点击|打开|关闭|切换|刷新|更新|预约|排队|付款|收款|退款|下单|开具|申请|查询|通知|公告|领取|充值|提现|邀请|分享|下载|上传|编辑|添加|删除|保存|帮助|关于|隐私|协议|规则|说明|反馈|评价|投诉|举报|任务|签到|抽奖|排行|榜单|个人中心|会员中心|商家|店铺|门店|餐厅|菜单|点餐|外卖|打车|出行|乘车|骑行|充电|停车|缴费|挂号|报告|问诊|药品|商城|超市|便利店|生鲜|咖啡|奶茶|电影|演出|门票|酒店|机票|火车票|快递|物流|银行|信用卡|贷款|保险|基金|理财|证券|股票|彩票|游戏|直播|短视频|音乐|阅读|小说|漫画|课程|题库|考试|招聘|求职|房产|装修|家居|汽车|维修|保养|洗车|家政|保洁|搬家|回收|二手|拍卖|众筹|公益|捐赠)/;
 
 function normalizeTitle(title: any): string | null {
   if (typeof title !== "string") return null;
@@ -129,22 +129,9 @@ export function parseAppConfigTitle(appConfig: any): string | null {
     const title = normalizeTitle(pageConfig[key]?.window?.navigationBarTitleText);
     if (title) return title;
   }
-
-  const counts = new Map<string, number>();
-  for (const page of Object.values(pageConfig)) {
-    const title = normalizeTitle((page as any)?.window?.navigationBarTitleText);
-    if (!title) continue;
-    counts.set(title, (counts.get(title) || 0) + 1);
-  }
-  let best: string | null = null;
-  let bestCount = 0;
-  for (const [title, count] of counts) {
-    if (count > bestCount || (count === bestCount && title.length > (best || "").length)) {
-      best = title;
-      bestCount = count;
-    }
-  }
-  return best;
+  // 页面标题大多是「重置支付密码」「选择礼物」这类功能名，不再拿去猜小程序名；
+  // 没有可靠名称时返回 null，界面显示 appid，用户可按 r 手动重命名。
+  return null;
 }
 
 /**

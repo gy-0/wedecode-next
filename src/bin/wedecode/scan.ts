@@ -129,22 +129,44 @@ function formatMtime(date: Date): string {
 }
 
 /**
+ * 计算「最近使用时间」：包目录/主包文件，以及微信 applet/local/<appid> 的最新 mtime。
+ * 微信复用缓存、原地覆盖文件时包目录 mtime 可能不变，但重新打开小程序会更新 local 目录。
+ * */
+function getLatestUsedMtimeMs(item: SacnPackagesPathItem): number {
+  let latest = 0
+  const consider = (p?: string) => {
+    if (!p) return
+    try { latest = Math.max(latest, fs.statSync(p).mtimeMs) } catch (e) {}
+  }
+  consider(item.storagePath)
+  consider(item.mainPackagePath)
+  const normalized = String(item.storagePath || '').replace(/\\/g, '/')
+  const idx = normalized.toLowerCase().lastIndexOf('/applet/packages/')
+  if (idx >= 0 && item.appId) {
+    const localDir = normalized.slice(0, idx) + '/applet/local/' + item.appId
+    consider(localDir)
+    consider(localDir + '/launch.config')
+  }
+  return latest
+}
+
+/**
  * 开始进行扫描小程序包流程
  * */
 export async function startSacnPackagesProcess(manualScanPath?: string): Promise<ScanPackagesResultInfo> {
   const foundPackageList: SacnPackagesPathItem[] = await sacnPackages(manualScanPath)
-  // 同一个 appid 可能缓存了多个历史版本，只保留最新的一份，避免列表里重复
-  const latestPackageMap = new Map<string, { item: SacnPackagesPathItem; statInfo: fs.Stats }>()
+  // 同一个 appid 可能缓存了多个历史版本，只保留最近使用的一份，避免列表里重复
+  const latestPackageMap = new Map<string, { item: SacnPackagesPathItem; mtimeMs: number }>()
   foundPackageList.forEach(item => {
-    const statInfo = fs.statSync(item.storagePath)
+    const mtimeMs = getLatestUsedMtimeMs(item)
     const key = item.isAppId ? `appid:${item.appId}` : `path:${item.path}`
     const prev = latestPackageMap.get(key)
-    if (!prev || statInfo.mtimeMs > prev.statInfo.mtimeMs) {
-      latestPackageMap.set(key, { item, statInfo })
+    if (!prev || mtimeMs > prev.mtimeMs) {
+      latestPackageMap.set(key, { item, mtimeMs })
     }
   })
   const sortedPackageList = [...latestPackageMap.values()]
-    .sort((a, b) => b.statInfo.mtimeMs - a.statInfo.mtimeMs)
+    .sort((a, b) => b.mtimeMs - a.mtimeMs)
   // console.log(foundPackageList)
   const columns = [
     {
@@ -152,7 +174,7 @@ export async function startSacnPackagesProcess(manualScanPath?: string): Promise
       value: "appName"
     },
     {
-      name: "修改时间",
+      name: "最近使用",
       value: "updateDate"
     },
     {
@@ -160,8 +182,8 @@ export async function startSacnPackagesProcess(manualScanPath?: string): Promise
       value: "appId"
     },
   ]
-  const buildRow = async ({ item, statInfo }: { item: SacnPackagesPathItem; statInfo: fs.Stats }) => {
-    const dateString = formatMtime(new Date(statInfo.mtime))
+  const buildRow = async ({ item, mtimeMs }: { item: SacnPackagesPathItem; mtimeMs: number }) => {
+    const dateString = formatMtime(new Date(mtimeMs))
     const baseFields = {
       appId: item.appId,
       updateDate: dateString,
